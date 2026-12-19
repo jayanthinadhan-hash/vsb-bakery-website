@@ -62,14 +62,14 @@ r.get('/categories', (_req, res) => res.json(all(`SELECT c.*, (SELECT COUNT(*) F
 r.post('/categories', (req, res) => {
   const name = str(req.body.name, 60);
   if (!name) return bad(res, 'Name is required.');
-  const section = ['cakes', 'bread', 'pastries', 'other'].includes(req.body.section) ? req.body.section : 'other';
+  const section = ['sweets', 'cakes', 'bread', 'pastries', 'other'].includes(req.body.section) ? req.body.section : 'other';
   let slug = slugify(req.body.slug || name);
   if (one('SELECT 1 FROM categories WHERE slug = ?', slug)) slug += '-' + Date.now().toString(36);
   run('INSERT INTO categories(slug, name, section, description, sort) VALUES (?,?,?,?,?)', slug, name, section, str(req.body.description, 300), int(req.body.sort));
   res.json({ ok: true });
 });
 r.put('/categories/:id', (req, res) => {
-  const section = ['cakes', 'bread', 'pastries', 'other'].includes(req.body.section) ? req.body.section : 'other';
+  const section = ['sweets', 'cakes', 'bread', 'pastries', 'other'].includes(req.body.section) ? req.body.section : 'other';
   run('UPDATE categories SET name = ?, section = ?, description = ?, sort = ? WHERE id = ?', str(req.body.name, 60), section, str(req.body.description, 300), int(req.body.sort), int(req.params.id));
   res.json({ ok: true });
 });
@@ -109,7 +109,6 @@ function removeOldUpload(imagePath) {
 r.post('/products', withImage, (req, res) => {
   const f = productFields(req.body);
   if (!f.name) return bad(res, 'Product name is required.');
-  if (!f.variants.length) return bad(res, 'Add at least one size / weight with a price.');
   let slug = slugify(f.name);
   if (one('SELECT 1 FROM products WHERE slug = ?', slug)) slug += '-' + Date.now().toString(36);
   const image = req.file ? `/uploads/${req.file.filename}` : str(req.body.image_url, 300);
@@ -125,7 +124,6 @@ r.put('/products/:id', withImage, (req, res) => {
   if (!cur) return bad(res, 'Product not found.', 404);
   const f = productFields(req.body);
   if (!f.name) return bad(res, 'Product name is required.');
-  if (!f.variants.length) return bad(res, 'Add at least one size / weight with a price.');
   let image = cur.image;
   if (req.file) { removeOldUpload(cur.image); image = `/uploads/${req.file.filename}`; }
   run(`UPDATE products SET name=?, category_id=?, description=?, variants=?, image=?, badge=?, is_bestseller=?, is_featured=?, is_available=?, is_eggless=?, sort=? WHERE id=?`,

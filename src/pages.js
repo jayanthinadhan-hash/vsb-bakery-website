@@ -23,7 +23,8 @@ function send(req, res, opts) {
 // ======================= HOME =======================
 r.get('/', (req, res) => {
   const s = getSettings();
-  const best = products('p.is_bestseller = 1 AND p.is_available = 1').slice(0, 8);
+  const anyBest = products('p.is_bestseller = 1 AND p.is_available = 1');
+  const best = (anyBest.length ? anyBest : products(`p.is_featured = 1 AND p.is_available = 1 AND c.section NOT IN ('cakes','pastries')`).filter(p => p.variants.length)).slice(0, 8);
   const featured = products(`p.is_featured = 1 AND c.section IN ('cakes','pastries')`).slice(0, 4);
   const bread = products(`c.section = 'bread' AND p.is_available = 1`).filter((p, i, a) => a.findIndex(x => x.category_slug === p.category_slug) === i || p.is_bestseller).slice(0, 4);
   const offers = activeOffers(true).slice(0, 3);
@@ -36,10 +37,10 @@ r.get('/', (req, res) => {
   <div class="hero-glow"></div>
   <div class="container hero-inner">
     <div class="hero-copy">
-      <span class="eyebrow eyebrow-light reveal">${icon('wheat')} Premium Bakery &amp; Patisserie</span>
+      <span class="eyebrow eyebrow-light reveal">${icon('wheat')} Sweets &amp; Bakery</span>
       <h1 class="reveal">Freshly Baked.<br><em>Perfectly Delicious.</em></h1>
       <p class="hero-sub reveal">Every bite brings happiness.</p>
-      <p class="hero-text reveal">Celebration cakes, fresh breads, delicate pastries and everyday treats, crafted with care and priced for every day.</p>
+      <p class="hero-text reveal">Traditional sweets, cakes, bread, buns, puffs and savouries. Browse our counter and order for pickup or on WhatsApp.</p>
       <div class="hero-actions reveal">
         <a href="/products" class="btn btn-gold btn-lg">Shop Now ${icon('arrow')}</a>
         <a href="#explore" class="btn btn-ghost-light btn-lg">Explore Our Products</a>
@@ -52,7 +53,7 @@ r.get('/', (req, res) => {
       <div class="hero-plate"><img src="/img/hero-cake.svg" alt="A layered chocolate celebration cake on a gold cake stand" width="560" height="560" fetchpriority="high"></div>
       <img class="float f1" src="/img/products/macaron-assorted.svg" alt="" width="130" height="104">
       <img class="float f2" src="/img/products/cupcake-strawberry.svg" alt="" width="150" height="120">
-      <div class="hero-badge"><span>Made</span><strong>Fresh</strong><span>Daily</span></div>
+      <div class="hero-badge"><span>Sweets</span><strong>&amp;</strong><span>Bakery</span></div>
     </div>
   </div>
   <div class="hero-scroll" aria-hidden="true"><span></span></div>
@@ -60,13 +61,13 @@ r.get('/', (req, res) => {
 
 <section class="section explore" id="explore">
   <div class="container">
-    ${sectionHead({ eyebrow: 'Explore VSB', title: 'Something for every <em>craving</em>', text: 'From grand celebration cakes to the morning loaf, browse our bakes by collection.' })}
+    ${sectionHead({ eyebrow: 'Explore VSB', title: 'Something for every <em>craving</em>', text: 'From traditional sweets to the morning loaf, browse our counter by collection.' })}
     <div class="explore-grid">
       ${[
-        ['/cakes', 'Cakes &amp; Custom Cakes', 'Birthday, chocolate, cream and milk cakes, or one designed just for you.', '/img/products/cake-redvelvet.svg'],
-        ['/bread', 'Bread &amp; Bakery', 'Soft loaves, buns, golden puffs and tea-time snacks.', '/img/products/bread-milk.svg'],
-        ['/pastries', 'Pastries &amp; Desserts', 'Pastries, cupcakes, cookies and macaroons.', '/img/products/pastry-chocolate.svg'],
-        ['/offers', 'Special Offers', 'Festival treats, combos and member-only savings.', '/img/products/macaron-pistachio.svg']
+        ['/sweets', 'Sweets', 'Mysore pak, laddus, kova, barfis, jamun and more.', '/img/products/sweet-box.svg'],
+        ['/cakes', 'Cakes &amp; Custom Cakes', 'Cake pieces, plain cakes, or one designed just for you.', '/img/products/cake-redvelvet.svg'],
+        ['/bread', 'Bread &amp; Bakery', 'Bread, buns, puffs, rolls and savouries.', '/img/products/bread-milk.svg'],
+        ['/pastries', 'Pastries &amp; Desserts', 'Cool cakes, cup cakes, dil pasand and biscuits.', '/img/products/pastry-chocolate.svg']
       ].map(([href, t, d, img]) => `<a href="${href}" class="explore-card reveal"><div class="explore-img"><img src="${img}" alt="" loading="lazy" width="320" height="256"></div><div class="explore-copy"><h3>${t}</h3><p>${d}</p><span class="link-arrow">Explore ${icon('arrow')}</span></div></a>`).join('')}
     </div>
   </div>
@@ -74,7 +75,7 @@ r.get('/', (req, res) => {
 
 <section class="section bg-ivory">
   <div class="container">
-    ${sectionHead({ eyebrow: 'Customer Favourites', title: 'Our <em>Best Sellers</em>', text: 'The bakes our customers come back for, again and again.', link: ['/products', 'View full catalogue'] })}
+    ${sectionHead({ eyebrow: 'From Our Counter', title: 'A taste of <em>VSB</em>', text: 'A few picks from our sweets and bakery counter.', link: ['/products', 'View full catalogue'] })}
     <div class="product-grid">${best.map(p => productCard(p)).join('')}</div>
   </div>
 </section>
@@ -89,7 +90,7 @@ r.get('/', (req, res) => {
         <a href="/cakes#custom" class="btn btn-primary">Design a Custom Cake ${icon('arrow')}</a>
         <a href="/cakes" class="btn btn-outline">Browse Cakes</a>
       </div>
-      <ul class="check-list"><li>${icon('check')} Personalised messages</li><li>${icon('check')} Eggless options available</li><li>${icon('check')} Multiple sizes from 500 g</li></ul>
+      <ul class="check-list"><li>${icon('check')} Tell us the flavour, size and design</li><li>${icon('check')} Ask us about eggless options</li><li>${icon('check')} Share reference photos on WhatsApp</li></ul>
     </div>
     <div class="product-grid two">${featured.map(p => productCard(p, { compact: true })).join('')}</div>
   </div>
@@ -102,7 +103,7 @@ r.get('/', (req, res) => {
         <span class="eyebrow">${icon('wheat')} Fresh From the Oven</span>
         <h2>Freshly baked <em>bread &amp; bakery</em></h2>
       </div>
-      <p>Soft milk bread for breakfast, golden puffs for the evening chai, and buns that disappear by lunchtime.</p>
+      <p>Bread, toast, buns, puffs, rolls and savouries from our counter.</p>
       <a href="/bread" class="link-arrow">Shop bread &amp; bakery ${icon('arrow')}</a>
     </div>
     <div class="product-grid">${bread.map(p => productCard(p, { compact: true })).join('')}</div>
@@ -255,19 +256,19 @@ r.get('/products', (req, res) => {
   const cats = categories();
   const list = products();
   const body = `
-${pageHero({ eyebrow: 'Our Products', title: 'The VSB <em>Catalogue</em>', text: 'Cakes, breads, pastries, cookies, snacks and more. Choose your size, add to cart, and order for pickup or delivery, or simply order on WhatsApp.', image: '/img/products/cake-chocolate.svg', crumbs: [['Our Products']] })}
+${pageHero({ eyebrow: 'Our Products', title: 'The VSB <em>Catalogue</em>', text: 'Sweets, cakes, bread, buns, puffs, biscuits, savouries and more. Add to cart and order for pickup, or simply order on WhatsApp.', image: '/img/products/sweet-box.svg', crumbs: [['Our Products']] })}
 ${catNav(cats)}
 <section class="section catalogue">
   <div class="container">
     <div class="catalogue-tools">
-      <label class="search-box">${icon('search')}<input type="search" placeholder="Search cakes, breads, puffs…" data-search aria-label="Search products"></label>
-      <label class="toggle"><input type="checkbox" data-eggless-only> <span>Eggless only</span></label>
+      <label class="search-box">${icon('search')}<input type="search" placeholder="Search sweets, cakes, puffs…" data-search aria-label="Search products"></label>
+      ${list.some(p => p.is_eggless) ? '<label class="toggle"><input type="checkbox" data-eggless-only> <span>Eggless only</span></label>' : ''}
     </div>
     <p class="empty-state" data-no-results hidden>No products match your search. Try another word.</p>
     ${catalogueSection(cats, list)}
   </div>
 </section>`;
-  send(req, res, { title: 'Our Products', active: '/products', description: 'Browse the Vijaya Sweets & Bakery catalogue: birthday cakes, chocolate cakes, pastries, cupcakes, breads, buns, puffs, cookies, macaroons, snacks and beverages.', body });
+  send(req, res, { title: 'Our Products', active: '/products', description: 'Browse the Vijaya Sweets & Bakery catalogue: traditional sweets, kova, barfis, cakes, cool cakes, bread, buns, puffs, biscuits, savouries and beverages.', body });
 });
 
 function sectionPage({ path, section, title, h1, text, image, extra = '', description }) {
@@ -295,9 +296,9 @@ const customCakeForm = `
       <p>Birthdays, weddings, anniversaries, baby showers, corporate events: share your occasion, flavour and design ideas, and our team will get back to you to confirm details and pricing.</p>
       <ul class="check-list">
         <li>${icon('check')} Choose flavour, size and design</li>
-        <li>${icon('check')} Eggless options on request</li>
-        <li>${icon('check')} Photo-reference designs welcome on WhatsApp</li>
-        <li>${icon('check')} We recommend ordering 2–3 days in advance</li>
+        <li>${icon('check')} Ask us about eggless options</li>
+        <li>${icon('check')} Share reference photos on WhatsApp</li>
+        <li>${icon('check')} Order early so we can confirm availability</li>
       </ul>
     </div>
     <form class="form card reveal" data-enquiry-form novalidate>
@@ -312,7 +313,7 @@ const customCakeForm = `
         <label class="field"><span>Date needed</span><input name="date" type="date"></label>
       </div>
       <div class="field-row">
-        <label class="field"><span>Flavour</span><select name="flavour"><option>Chocolate</option><option>Vanilla</option><option>Black Forest</option><option>Red Velvet</option><option>Butterscotch</option><option>Strawberry</option><option>Fresh Fruit</option><option>Rasmalai</option><option>Not sure, suggest one</option></select></label>
+        <label class="field"><span>Flavour</span><select name="flavour"><option>Chocolate</option><option>Vanilla</option><option>Black Forest</option><option>Red Velvet</option><option>Butterscotch</option><option>Strawberry</option><option>Pineapple</option><option>Orange</option><option>Honey</option><option>Not sure, suggest one</option></select></label>
         <label class="field"><span>Approx. weight</span><select name="weight"><option>500 g</option><option>1 kg</option><option>1.5 kg</option><option>2 kg</option><option>3 kg+</option></select></label>
       </div>
       <div class="field-row">
@@ -327,9 +328,10 @@ const customCakeForm = `
   </div>
 </section>`;
 
-r.get('/cakes', sectionPage({ path: '/cakes', section: 'cakes', title: 'Cakes & Custom Cakes', h1: 'Cakes for every <em>celebration</em>', text: 'Birthday cakes, decadent chocolate, light cream cakes and soaked milk cakes, in sizes from 500 g. Or design your own.', image: '/img/products/cake-rainbow.svg', extra: customCakeForm, description: 'Order birthday cakes, chocolate cakes, cream cakes, milk cakes and custom celebration cakes from Vijaya Sweets & Bakery.' }));
-r.get('/bread', sectionPage({ path: '/bread', section: 'bread', title: 'Bread & Bakery', h1: 'Fresh bread &amp; <em>everyday bakes</em>', text: 'Soft loaves, sweet and savoury buns, flaky puffs and tea-time snacks, baked fresh.', image: '/img/products/bread-wheat.svg', description: 'Fresh milk bread, whole wheat and multigrain loaves, buns, puffs and bakery snacks from Vijaya Sweets & Bakery.' }));
-r.get('/pastries', sectionPage({ path: '/pastries', section: 'pastries', title: 'Pastries & Desserts', h1: 'Little luxuries, <em>big smiles</em>', text: 'Pastries, cupcakes, cookies and macaroons: perfect for gifting, sharing or keeping to yourself.', image: '/img/products/pastry-redvelvet.svg', description: 'Pastries, cupcakes, cookies and macaroons from Vijaya Sweets & Bakery. Order online or on WhatsApp.' }));
+r.get('/sweets', sectionPage({ path: '/sweets', section: 'sweets', title: 'Sweets', h1: 'Traditional <em>sweets</em>', text: 'Mysore pak, laddus, jangeri, kova, barfis, jamun, rasagulla and more, sold by weight or by the box.', image: '/img/products/sweet-box.svg', description: 'Mysore pak, laddus, jangeri, kova, barfis, jamun and rasagulla from Vijaya Sweets & Bakery, Palamaner.' }));
+r.get('/cakes', sectionPage({ path: '/cakes', section: 'cakes', title: 'Cakes & Custom Cakes', h1: 'Cakes for every <em>celebration</em>', text: 'Cake pieces and plain cakes from our counter, or tell us about the cake you want for your celebration.', image: '/img/products/cake-rainbow.svg', extra: customCakeForm, description: 'Cake pieces, plain cakes and custom celebration cakes from Vijaya Sweets & Bakery.' }));
+r.get('/bread', sectionPage({ path: '/bread', section: 'bread', title: 'Bread & Bakery', h1: 'Fresh bread &amp; <em>everyday bakes</em>', text: 'Bread, toast, buns, veg, egg and chicken puffs, rolls and savouries.', image: '/img/products/bread-wheat.svg', description: 'Bread, buns, puffs, rolls and savouries from Vijaya Sweets & Bakery, Palamaner.' }));
+r.get('/pastries', sectionPage({ path: '/pastries', section: 'pastries', title: 'Pastries & Desserts', h1: 'Little luxuries, <em>big smiles</em>', text: 'Cool cakes, cup cakes, dil pasand, donuts and biscuits.', image: '/img/products/pastry-redvelvet.svg', description: 'Pastries, cupcakes, cookies and macaroons from Vijaya Sweets & Bakery. Order online or on WhatsApp.' }));
 
 // ======================= OFFERS =======================
 r.get('/offers', (req, res) => {

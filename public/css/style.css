@@ -636,3 +636,4 @@ a.contact-card:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
   .page-hero { padding: 2.5rem 0 2.8rem; }
   .notice-bar { font-size: .72rem; padding: .35rem .8rem; }
 }
+.price.price-ask { font-size: .95rem; font-weight: 600; color: var(--muted, #7a6a5d); }

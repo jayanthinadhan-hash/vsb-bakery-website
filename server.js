@@ -52,7 +52,7 @@ app.use('/', require('./src/pages'));
 app.get('/robots.txt', (req, res) => res.type('text/plain').send(`User-agent: *\nDisallow: /admin\nDisallow: /api/\nDisallow: /checkout\nDisallow: /account\nSitemap: ${req.protocol}://${req.get('host')}/sitemap.xml\n`));
 app.get('/sitemap.xml', (req, res) => {
   const base = `${req.protocol}://${req.get('host')}`;
-  const pages = ['/', '/about', '/products', '/cakes', '/bread', '/pastries', '/offers', '/student-pass', '/rewards', '/contact'];
+  const pages = ['/', '/about', '/products', '/sweets', '/cakes', '/bread', '/pastries', '/offers', '/student-pass', '/rewards', '/contact'];
   res.type('application/xml').send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${pages.map(p => `<url><loc>${base}${p}</loc></url>`).join('')}</urlset>`);
 });
 

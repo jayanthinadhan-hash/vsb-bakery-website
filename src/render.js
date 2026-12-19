@@ -56,7 +56,7 @@ function brand() {
 const NAV = [
   ['/', 'Home'],
   ['/about', 'About VSB'],
-  ['/products', 'Our Products', [['/cakes', 'Cakes & Custom Cakes'], ['/bread', 'Bread & Bakery'], ['/pastries', 'Pastries & Desserts'], ['/products', 'Full Catalogue']]],
+  ['/products', 'Our Products', [['/sweets', 'Sweets'], ['/cakes', 'Cakes & Custom Cakes'], ['/bread', 'Bread & Bakery'], ['/pastries', 'Pastries & Desserts'], ['/products', 'Full Catalogue']]],
   ['/offers', 'Special Offers'],
   ['/student-pass', 'Student Pass'],
   ['/rewards', 'Rewards'],
@@ -126,11 +126,11 @@ function footer(s) {
   <div class="container footer-grid">
     <div class="footer-brand">
       ${brand()}
-      <p>Freshly baked. Perfectly delicious. Premium cakes, breads, pastries and treats made to bring a little happiness to every day.</p>
+      <p>Freshly baked. Perfectly delicious. Traditional sweets, cakes, bread and savouries from Palamaner.</p>
       ${socials(s)}
     </div>
     <div><h4>Shop</h4><ul>
-      <li><a href="/cakes">Cakes &amp; Custom Cakes</a></li><li><a href="/bread">Bread &amp; Bakery</a></li>
+      <li><a href="/sweets">Sweets</a></li><li><a href="/cakes">Cakes &amp; Custom Cakes</a></li><li><a href="/bread">Bread &amp; Bakery</a></li>
       <li><a href="/pastries">Pastries &amp; Desserts</a></li><li><a href="/products">Full Catalogue</a></li><li><a href="/offers">Special Offers</a></li></ul></div>
     <div><h4>Membership</h4><ul>
       <li><a href="/student-pass">VSB Student Pass</a></li><li><a href="/rewards">Loyalty &amp; Rewards</a></li>
@@ -180,7 +180,7 @@ function layout({ title, description, body, active = '', settings: s, user, req,
   const base = `${req.protocol}://${req.get('host')}`;
   const url = base + req.originalUrl.split('?')[0];
   const fullTitle = title ? `${title} | ${s.business_name}` : `${s.business_name} | Freshly Baked. Perfectly Delicious.`;
-  const desc = description || 'Vijaya Sweets & Bakery: premium cakes, custom celebration cakes, fresh breads, pastries, cookies and desserts. Order online for pickup or delivery.';
+  const desc = description || 'Vijaya Sweets & Bakery, Palamaner: traditional sweets, cakes, bread, buns, puffs and savouries. Order online for pickup or on WhatsApp.';
   const notice = s.sample_data_notice === '1'
     ? `<div class="notice-bar">Preview catalogue: product photos and prices shown are placeholders and will be updated soon.</div>` : '';
   return `<!DOCTYPE html>
@@ -225,6 +225,7 @@ const ASSET_V = Date.now().toString(36);
 // ---------- Components ----------
 function productCard(p, { compact = false } = {}) {
   const first = p.variants[0] || { label: '', price: 0 };
+  const ask = !p.variants.length;
   const variants = p.variants.length > 1
     ? `<div class="variants" role="radiogroup" aria-label="Choose size">${p.variants.map((v, i) =>
       `<button type="button" class="variant ${i === 0 ? 'is-active' : ''}" data-variant="${esc(v.label)}" data-price="${v.price}" role="radio" aria-checked="${i === 0}">${esc(v.label)}</button>`).join('')}</div>`
@@ -240,12 +241,12 @@ function productCard(p, { compact = false } = {}) {
     ${p.category ? `<span class="eyebrow">${esc(p.category)}</span>` : ''}
     <h3 class="product-name">${esc(p.name)}</h3>
     ${compact ? '' : `<p class="product-desc">${esc(p.description)}</p>`}
-    ${variants}
+    ${ask ? '' : variants}
     <div class="product-foot">
-      <div class="price" data-price-display>${inr(first.price)}</div>
+      ${ask ? '<div class="price price-ask" data-price-ask>Price on request</div>' : `<div class="price" data-price-display>${inr(first.price)}</div>`}
       <div class="product-actions">
         <a href="#" class="btn-wa" data-wa-order aria-label="Order ${esc(p.name)} on WhatsApp" title="Order on WhatsApp">${WA_ICON}</a>
-        <button type="button" class="btn btn-primary btn-sm" data-add-to-cart ${unavailable ? 'disabled' : ''}>${icon('plus')}<span>Add</span></button>
+        ${ask ? '' : `<button type="button" class="btn btn-primary btn-sm" data-add-to-cart ${unavailable ? 'disabled' : ''}>${icon('plus')}<span>Add</span></button>`}
       </div>
     </div>
   </div>

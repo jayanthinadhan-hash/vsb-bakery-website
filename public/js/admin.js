@@ -222,7 +222,7 @@
         <td><img src="${esc(p.image || '/img/products/placeholder.svg')}" class="thumb" alt=""></td>
         <td><strong>${esc(p.name)}</strong>${p.badge ? `<br><span class="tag tag-gold">${esc(p.badge)}</span>` : ''}</td>
         <td>${esc(p.category || '—')}</td>
-        <td>${p.variants.map(v => `${esc(v.label)}: <b>${inr(v.price)}</b>`).join('<br>')}</td>
+        <td>${p.variants.length ? p.variants.map(v => `${esc(v.label)}: <b>${inr(v.price)}</b>`).join('<br>') : 'Price on request'}</td>
         <td class="tiny-cell">${[p.is_bestseller && 'Bestseller', p.is_featured && 'Featured', p.is_eggless && 'Eggless'].filter(Boolean).join(', ') || '—'}</td>
         <td><label class="switch"><input type="checkbox" data-avail="${p.id}" ${p.is_available ? 'checked' : ''}><span></span></label></td>
         <td class="actions"><button class="btn btn-outline btn-sm" data-edit="${p.id}">Edit</button><button class="icon-del" data-del="${p.id}" title="Delete">✕</button></td></tr>`).join('')}
@@ -242,7 +242,7 @@
         <div class="field-row"><label class="field"><span>Product name</span><input name="name" required value="${esc(p?.name || '')}"></label>
           <label class="field"><span>Category</span><select name="category_id">${cats.map(c => `<option value="${c.id}" ${p?.category_id === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></label></div>
         <label class="field"><span>Description</span><textarea name="description" rows="3">${esc(p?.description || '')}</textarea></label>
-        <div class="field"><span>Sizes / weights &amp; prices (₹)</span><div data-variants>${variants.map(vRow).join('')}</div><button type="button" class="btn btn-outline btn-sm" data-vadd style="justify-self:start">+ Add size</button></div>
+        <div class="field"><span>Sizes / weights &amp; prices (₹) — leave empty for “Price on request”</span><div data-variants>${variants.map(vRow).join('')}</div><button type="button" class="btn btn-outline btn-sm" data-vadd style="justify-self:start">+ Add size</button></div>
         <div class="field-row"><label class="field"><span>Photo <em>(JPG/PNG/WebP, max 5 MB)</em></span><input type="file" name="image" accept="image/jpeg,image/png,image/webp"></label>
           ${p?.image ? `<div class="field"><span>Current photo</span><img src="${esc(p.image)}" class="thumb lg" alt=""></div>` : ''}</div>
         <div class="field-row"><label class="field"><span>Badge <em>(optional, e.g. "New")</em></span><input name="badge" value="${esc(p?.badge || '')}"></label>
@@ -268,7 +268,7 @@
   }
 
   // ======================= Categories =======================
-  const SECTIONS = [['cakes', 'Cakes & Custom Cakes page'], ['bread', 'Bread & Bakery page'], ['pastries', 'Pastries & Desserts page'], ['other', 'Products page only']];
+  const SECTIONS = [['sweets', 'Sweets page'], ['cakes', 'Cakes & Custom Cakes page'], ['bread', 'Bread & Bakery page'], ['pastries', 'Pastries & Desserts page'], ['other', 'Products page only']];
   VIEWS.categories = async () => {
     const list = await api('/api/admin/categories');
     content.innerHTML = `<div class="toolbar"><span class="muted">Categories group products and decide which page they appear on.</span><button class="btn btn-primary btn-sm" data-new>+ Add category</button></div>

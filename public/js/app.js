@@ -175,8 +175,9 @@
     const wa = e.target.closest('[data-wa-order]');
     if (wa) {
       e.preventDefault();
-      const st = cardState(wa.closest('[data-product]'));
-      window.open(waLink(`Hello ${BUSINESS}! I'd like to order:\n\n• ${st.name} (${st.variant}) – ${inr(st.price)}\n\nPlease let me know availability.`), '_blank', 'noopener');
+      const card = wa.closest('[data-product]');
+      const st = cardState(card);
+      window.open(waLink($('[data-price-ask]', card) ? `Hello ${BUSINESS}! I'd like to order ${st.name}. Please tell me the price and availability.` : `Hello ${BUSINESS}! I'd like to order:\n\n• ${st.name} (${st.variant}) – ${inr(st.price)}\n\nPlease let me know availability.`), '_blank', 'noopener');
       return;
     }
     const copy = e.target.closest('[data-copy]');

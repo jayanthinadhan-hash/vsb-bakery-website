@@ -38,9 +38,9 @@ const DEFAULTS = {
 const STATUS = { placed: 'Order placed', confirmed: 'Confirmed', preparing: 'Being prepared', ready: 'Ready for pickup', out_for_delivery: 'Out for delivery', completed: 'Completed', cancelled: 'Cancelled' };
 const FLOW = mode => ['placed', 'confirmed', 'preparing', mode === 'delivery' ? 'out_for_delivery' : 'ready', 'completed'];
 const PAYMENT = { pay_at_store: 'Pay at store', cod: 'Cash on delivery', upi_on_delivery: 'UPI on delivery / pickup' };
-const SECTIONS = { cakes: 'Cakes', bread: 'Bread & Bakery', pastries: 'Pastries & Desserts', other: 'Other' };
+const SECTIONS = { sweets: 'Sweets', cakes: 'Cakes', bread: 'Bread & Bakery', pastries: 'Pastries & Desserts', other: 'Other' };
 const OFFER_META = { festival: ['Festival Offer', 'sparkle'], birthday: ['Birthday', 'cake'], student: ['Student Exclusive', 'cap'], combo: ['Combo Deal', 'gift'], weekly: ['Weekly Special', 'star'], limited: ['Limited Time', 'clock'], referral: ['Referral', 'share'] };
-const BUILTIN_IMAGES = ['bread-garlic', 'bread-milk', 'bread-multigrain', 'bread-wheat', 'bun-coconut', 'bun-cream', 'bun-masala', 'cake-blackforest', 'cake-butterscotch', 'cake-chocolate', 'cake-fruit', 'cake-fudge', 'cake-hazelnut', 'cake-milk', 'cake-pista', 'cake-rainbow', 'cake-rasmalai', 'cake-redvelvet', 'cake-strawberry', 'cake-vanilla', 'cookie-butter', 'cookie-chocolate', 'cookie-oat', 'cupcake-chocolate', 'cupcake-strawberry', 'cupcake-vanilla', 'drink-chocolate', 'drink-coffee', 'drink-lime', 'macaron-assorted', 'macaron-chocolate', 'macaron-pistachio', 'pastry-blackforest', 'pastry-chocolate', 'pastry-pineapple', 'pastry-redvelvet', 'puff-egg', 'puff-paneer', 'puff-veg', 'snack-breadsticks', 'snack-khari', 'snack-sandwich', 'placeholder'];
+const BUILTIN_IMAGES = ['bakery-dilpasand', 'bakery-donut', 'bread-garlic', 'bread-milk', 'bread-multigrain', 'bread-wheat', 'bun-coconut', 'bun-cream', 'bun-masala', 'cake-blackforest', 'cake-butterscotch', 'cake-chocolate', 'cake-fruit', 'cake-fudge', 'cake-hazelnut', 'cake-milk', 'cake-pista', 'cake-rainbow', 'cake-rasmalai', 'cake-redvelvet', 'cake-strawberry', 'cake-vanilla', 'cookie-butter', 'cookie-chocolate', 'cookie-oat', 'cupcake-chocolate', 'cupcake-strawberry', 'cupcake-vanilla', 'drink-badam-milk', 'drink-chocolate', 'drink-coffee', 'drink-fruit-mix', 'drink-lime', 'drink-sarbath', 'macaron-assorted', 'macaron-chocolate', 'macaron-pistachio', 'pastry-blackforest', 'pastry-chocolate', 'pastry-pineapple', 'pastry-redvelvet', 'puff-egg', 'puff-paneer', 'puff-veg', 'savoury-chekelu', 'savoury-chekelu-ragi', 'savoury-chips', 'savoury-chips-banana', 'savoury-chips-finger', 'savoury-chips-masala', 'savoury-chokodi-red', 'savoury-chokodi-white', 'savoury-gavalu', 'savoury-groundnut', 'savoury-kaju-fry', 'savoury-karasa', 'savoury-mixture', 'savoury-mixture-special', 'savoury-murukku', 'savoury-omapodi', 'savoury-pakoda', 'snack-breadsticks', 'snack-khari', 'snack-sandwich', 'sweet-arasalu', 'sweet-badhusa', 'sweet-barfi-apple', 'sweet-barfi-badam', 'sweet-barfi-boost', 'sweet-barfi-dryfruit', 'sweet-barfi-horlicks', 'sweet-barfi-mango', 'sweet-barfi-pineapple', 'sweet-barfi-strawberry', 'sweet-bengali-sandwich', 'sweet-box', 'sweet-chandrakala', 'sweet-doodh-peda', 'sweet-jamun', 'sweet-jamun-dry', 'sweet-jangeri', 'sweet-jangeri-kova', 'sweet-jangeri-kova-mini', 'sweet-jangeri-mini', 'sweet-kaju-katli', 'sweet-kova-cake', 'sweet-kova-green', 'sweet-kova-orange', 'sweet-kova-white', 'sweet-laddu', 'sweet-laddu-dryfruit', 'sweet-laddu-malai', 'sweet-laddu-motichoor', 'sweet-laddu-special', 'sweet-malai-kaja', 'sweet-malai-kova', 'sweet-mysorepak', 'sweet-mysorepak-ghee', 'sweet-mysorepak-milk', 'sweet-putharekulu', 'sweet-rasagulla', 'sweet-rasamalai', 'sweet-sompapdi', 'placeholder'];
 
 // ---------------------------------------------------------------- state
 const st = {
@@ -163,8 +163,8 @@ function boot(saved) {
 }
 
 // ---------------------------------------------------------------- routing & render
-const VIEWS = ['home', 'about', 'products', 'cakes', 'bread', 'pastries', 'offers', 'student-pass', 'rewards', 'contact', 'checkout', 'account', 'custom-cake'];
-const NAV = [['home', 'Home'], ['about', 'About VSB'], ['products', 'Our Products', [['cakes', 'Cakes & Custom Cakes'], ['bread', 'Bread & Bakery'], ['pastries', 'Pastries & Desserts'], ['products', 'Full Catalogue']]], ['offers', 'Special Offers'], ['student-pass', 'Student Pass'], ['rewards', 'Rewards'], ['contact', 'Contact']];
+const VIEWS = ['home', 'about', 'products', 'sweets', 'cakes', 'bread', 'pastries', 'offers', 'student-pass', 'rewards', 'contact', 'checkout', 'account', 'custom-cake'];
+const NAV = [['home', 'Home'], ['about', 'About VSB'], ['products', 'Our Products', [['sweets', 'Sweets'], ['cakes', 'Cakes & Custom Cakes'], ['bread', 'Bread & Bakery'], ['pastries', 'Pastries & Desserts'], ['products', 'Full Catalogue']]], ['offers', 'Special Offers'], ['student-pass', 'Student Pass'], ['rewards', 'Rewards'], ['contact', 'Contact']];
 
 function route(first) {
   const h = decodeURIComponent(location.hash.slice(1));
@@ -247,7 +247,7 @@ function chrome() {
   navActive();
 }
 function navActive() {
-  const map = { cakes: 'products', bread: 'products', pastries: 'products', 'custom-cake': 'products' };
+  const map = { sweets: 'products', cakes: 'products', bread: 'products', pastries: 'products', 'custom-cake': 'products' };
   const cur = map[st.route] || st.route;
   $$('#nav [data-nav]').forEach(a => a.classList.toggle('active', a.dataset.nav === cur));
 }
@@ -337,20 +337,22 @@ function pageHero({ eyebrow, title, text, image, crumbs = [], actions = '', art 
 function productCard(p, compact) {
   const vs = p.variants.filter(v => v && v.label);
   const first = vs[0] || { label: '', price: 0 };
+  const ask = !vs.length;
   const cat = st.cats.find(c => c.id === p.cat);
   const off = p.available === false;
   const variants = vs.length > 1
     ? `<div class="variants" role="radiogroup" aria-label="Choose size">${vs.map((v, i) => `<button type="button" class="variant ${i ? '' : 'is-active'}" data-variant="${esc(v.label)}" data-price="${Number(v.price) || 0}" role="radio" aria-checked="${!i}">${esc(v.label)}</button>`).join('')}</div>`
     : `<div class="variants single"><span class="variant-label">${esc(first.label)}</span></div>`;
+  const priceHtml = ask ? '<div class="price price-ask">Price on request</div>' : `<div class="price" data-price-display>${inr(first.price)}</div>`;
   return `<article class="product-card${off ? ' is-unavailable' : ''}" data-product="${esc(p.id)}" data-cat="${esc(p.cat || '')}" data-egg="${p.eggless ? 1 : 0}" data-search="${esc(((p.name || '') + ' ' + (cat ? cat.name : '') + ' ' + (p.description || '')).toLowerCase())}">
     <div class="product-media"><img src="${esc(imgSrc(p))}" alt="${esc(p.name)}" loading="lazy" width="600" height="480">
       <div class="product-tags">${p.badge ? `<span class="tag tag-gold">${esc(p.badge)}</span>` : ''}${p.eggless ? `<span class="tag tag-green">${icon('leaf')}Eggless</span>` : ''}</div>
       ${off ? '<span class="sold-out">Currently unavailable</span>' : ''}</div>
     <div class="product-body">${cat ? `<span class="eyebrow">${esc(cat.name)}</span>` : ''}<h3 class="product-name">${esc(p.name)}</h3>
-      ${compact ? '' : `<p class="product-desc">${esc(p.description || '')}</p>`}${variants}
-      <div class="product-foot"><div class="price" data-price-display>${inr(first.price)}</div>
+      ${compact ? '' : `<p class="product-desc">${esc(p.description || '')}</p>`}${ask ? '' : variants}
+      <div class="product-foot">${priceHtml}
         <div class="product-actions"><a href="https://wa.me/" target="_blank" rel="noopener" class="btn-wa" data-wa-order aria-label="Order ${esc(p.name)} on WhatsApp" title="Order on WhatsApp">${WA}</a>
-        <button type="button" class="btn btn-primary btn-sm" data-add ${off ? 'disabled' : ''}>${icon('plus')}<span>Add</span></button></div></div></div></article>`;
+        ${ask ? '' : `<button type="button" class="btn btn-primary btn-sm" data-add ${off ? 'disabled' : ''}>${icon('plus')}<span>Add</span></button>`}</div></div></div></article>`;
 }
 function offerCard(o) {
   const [label, ic] = OFFER_META[o.type] || ['Offer', 'tag'];
@@ -370,7 +372,7 @@ const steps = list => `<div class="steps">${list.map(([ic, t, d], i) => `<div cl
 function viewHome() {
   const s = S();
   const avail = st.products.filter(p => p.available !== false);
-  const best = avail.filter(p => p.bestseller).slice(0, 8);
+  const best = (avail.some(p => p.bestseller) ? avail.filter(p => p.bestseller) : avail.filter(p => p.featured && p.variants.length && !['cakes', 'pastries'].includes((st.cats.find(c => c.id === p.cat) || {}).section))).slice(0, 8);
   const featured = st.products.filter(p => p.featured && ['cakes', 'pastries'].includes((st.cats.find(c => c.id === p.cat) || {}).section)).slice(0, 4);
   const bread = avail.filter(p => (st.cats.find(c => c.id === p.cat) || {}).section === 'bread').filter((p, i, a) => p.bestseller || a.findIndex(x => x.cat === p.cat) === i).slice(0, 4);
   const offers = activeOffers(true).slice(0, 3);
@@ -379,34 +381,34 @@ function viewHome() {
   const gate = dataGate();
   return `
 <section class="hero"><div class="hero-glow"></div><div class="container hero-inner">
-  <div class="hero-copy"><span class="eyebrow eyebrow-light">${icon('wheat')} Premium Bakery &amp; Patisserie</span>
+  <div class="hero-copy"><span class="eyebrow eyebrow-light">${icon('wheat')} Sweets &amp; Bakery</span>
     <h1>Freshly Baked.<br><em>Perfectly Delicious.</em></h1><p class="hero-sub">Every bite brings happiness.</p>
-    <p class="hero-text">Celebration cakes, fresh breads, delicate pastries and everyday treats, crafted with care and priced for every day.</p>
-    <div class="hero-actions"><a href="#products" class="btn btn-gold btn-lg">Shop Now ${icon('arrow')}</a><a href="#custom-cake" class="btn btn-ghost-light btn-lg">Design a Custom Cake</a></div>
-    <ul class="hero-points"><li>${icon('cake')} Custom cakes</li><li>${icon('cap')} Student Pass</li><li>${icon('gift')} Rewards on every order</li></ul></div>
+    <p class="hero-text">Traditional sweets, cakes, bread, buns, puffs and savouries. Browse our counter and order for pickup or on WhatsApp.</p>
+    <div class="hero-actions"><a href="#products" class="btn btn-gold btn-lg">Shop Now ${icon('arrow')}</a><a href="#sweets" class="btn btn-ghost-light btn-lg">See Our Sweets</a></div>
+    <ul class="hero-points"><li>${icon('cake')} Sweets &amp; cakes</li><li>${icon('cap')} Student Pass</li><li>${icon('gift')} Rewards on every order</li></ul></div>
   <div class="hero-art"><div class="hero-plate"><img src="img/hero-cake.svg" alt="A layered chocolate celebration cake on a gold cake stand" width="560" height="560"></div>
     <img class="float f1" src="img/products/macaron-assorted.svg" alt="" width="130" height="104"><img class="float f2" src="img/products/cupcake-strawberry.svg" alt="" width="150" height="120">
-    <div class="hero-badge"><span>Made</span><strong>Fresh</strong><span>Daily</span></div></div>
+    <div class="hero-badge"><span>Sweets</span><strong>&amp;</strong><span>Bakery</span></div></div>
 </div></section>
 <section class="section explore"><div class="container">
-  ${sectionHead({ eyebrow: 'Explore VSB', title: 'Something for every <em>craving</em>', text: 'From grand celebration cakes to the morning loaf, browse our bakes by collection.' })}
-  <div class="explore-grid">${[['cakes', 'Cakes &amp; Custom Cakes', 'Birthday, chocolate, cream and milk cakes, or one designed just for you.', 'cake-redvelvet'], ['bread', 'Bread &amp; Bakery', 'Soft loaves, buns, golden puffs and tea-time snacks.', 'bread-milk'], ['pastries', 'Pastries &amp; Desserts', 'Pastries, cupcakes, cookies and macaroons.', 'pastry-chocolate'], ['offers', 'Special Offers', 'Festival treats, combos and member-only savings.', 'macaron-pistachio']]
+  ${sectionHead({ eyebrow: 'Explore VSB', title: 'Something for every <em>craving</em>', text: 'From traditional sweets to the morning loaf, browse our counter by collection.' })}
+  <div class="explore-grid">${[['sweets', 'Sweets', 'Mysore pak, laddus, kova, barfis, jamun and more.', 'sweet-box'], ['cakes', 'Cakes &amp; Custom Cakes', 'Cake pieces, plain cakes, or one designed just for you.', 'cake-redvelvet'], ['bread', 'Bread &amp; Bakery', 'Bread, buns, puffs, rolls and savouries.', 'bread-milk'], ['pastries', 'Pastries &amp; Desserts', 'Cool cakes, cup cakes, dil pasand and biscuits.', 'pastry-chocolate']]
     .map(([h, t, d, img]) => `<a href="#${h}" class="explore-card"><div class="explore-img"><img src="img/products/${img}.svg" alt="" loading="lazy" width="320" height="256"></div><div class="explore-copy"><h3>${t}</h3><p>${d}</p><span class="link-arrow">Explore ${icon('arrow')}</span></div></a>`).join('')}</div>
 </div></section>
 <section class="section bg-ivory"><div class="container">
-  ${sectionHead({ eyebrow: 'Customer Favourites', title: 'Our <em>Best Sellers</em>', text: 'The bakes our customers come back for, again and again.', link: ['products', 'View full catalogue'] })}
+  ${sectionHead({ eyebrow: 'From Our Counter', title: 'A taste of <em>VSB</em>', text: 'A few picks from our sweets and bakery counter.', link: ['products', 'View full catalogue'] })}
   ${gate || `<div class="product-grid">${best.map(p => productCard(p)).join('')}</div>`}
 </div></section>
 <section class="section featured"><div class="container featured-grid">
   <div class="featured-intro"><span class="eyebrow">Cakes &amp; Desserts</span><h2>Made for the moments <em>that matter</em></h2>
     <p>Birthdays, anniversaries, festivals or simply a Tuesday that deserves something sweet. Choose a VSB favourite or tell us your idea and we'll bake a cake that's entirely yours.</p>
     <div class="featured-ctas"><a href="#custom-cake" class="btn btn-primary">Design a Custom Cake ${icon('arrow')}</a><a href="#cakes" class="btn btn-outline">Browse Cakes</a></div>
-    <ul class="check-list"><li>${icon('check')} Personalised messages</li><li>${icon('check')} Eggless options available</li><li>${icon('check')} Multiple sizes from 500 g</li></ul></div>
+    <ul class="check-list"><li>${icon('check')} Tell us the flavour, size and design</li><li>${icon('check')} Ask us about eggless options</li><li>${icon('check')} Share reference photos on WhatsApp</li></ul></div>
   <div class="product-grid two">${featured.map(p => productCard(p, true)).join('')}</div>
 </div></section>
 <section class="section bread-band"><div class="container">
   <div class="bread-head"><div><span class="eyebrow">${icon('wheat')} Fresh From the Oven</span><h2>Freshly baked <em>bread &amp; bakery</em></h2></div>
-    <p>Soft milk bread for breakfast, golden puffs for the evening chai, and buns that disappear by lunchtime.</p><a href="#bread" class="link-arrow">Shop bread &amp; bakery ${icon('arrow')}</a></div>
+    <p>Bread, toast, buns, puffs, rolls and savouries from our counter.</p><a href="#bread" class="link-arrow">Shop bread &amp; bakery ${icon('arrow')}</a></div>
   <div class="product-grid">${bread.map(p => productCard(p, true)).join('')}</div>
 </div></section>
 ${offers.length ? `<section class="section"><div class="container">${sectionHead({ eyebrow: 'Today’s Special Offers', title: 'Sweet deals, <em>freshly served</em>', link: ['offers', 'See all offers'] })}<div class="offer-grid">${offers.map(offerCard).join('')}</div></div></section>` : ''}
@@ -461,7 +463,7 @@ function catalogue(section, withTools) {
   }).join('');
   return `<div class="cat-nav-wrap"><div class="container"><nav class="cat-nav" aria-label="Categories"><button type="button" class="chip ${st.catFilter ? '' : 'is-active'}" data-filter="">All</button>${cats.map(c => `<button type="button" class="chip ${st.catFilter === c.id ? 'is-active' : ''}" data-filter="${esc(c.id)}">${esc(c.name)}</button>`).join('')}</nav></div></div>
   <section class="section catalogue"><div class="container">
-    ${withTools ? `<div class="catalogue-tools"><label class="search-box">${icon('search')}<input type="search" id="q" placeholder="Search cakes, breads, puffs…" aria-label="Search products"></label><label class="toggle"><input type="checkbox" id="egg-only"> <span>Eggless only</span></label></div>` : ''}
+    ${withTools ? `<div class="catalogue-tools"><label class="search-box">${icon('search')}<input type="search" id="q" placeholder="Search sweets, cakes, puffs…" aria-label="Search products"></label>${st.products.some(p => p.eggless) ? '<label class="toggle"><input type="checkbox" id="egg-only"> <span>Eggless only</span></label>' : ''}</div>` : ''}
     ${gate || `<p class="empty-state" id="no-results" hidden>No products match. Try another word.</p>${blocks || '<p class="empty-state">No products here yet.</p>'}`}
   </div></section>`;
 }
@@ -479,13 +481,14 @@ function applyFilter() {
   const nr = $('#no-results'); if (nr) nr.hidden = shown > 0;
 }
 function viewProducts() {
-  return pageHero({ eyebrow: 'Our Products', title: 'The VSB <em>Catalogue</em>', text: 'Cakes, breads, pastries, cookies, snacks and more. Choose your size, add to cart, and order for pickup or delivery, or simply order on WhatsApp.', image: 'img/products/cake-chocolate.svg', crumbs: [['Our Products']] }) + catalogue('', true);
+  return pageHero({ eyebrow: 'Our Products', title: 'The VSB <em>Catalogue</em>', text: 'Sweets, cakes, bread, buns, puffs, biscuits, savouries and more. Add to cart and order for pickup, or simply order on WhatsApp.', image: 'img/products/sweet-box.svg', crumbs: [['Our Products']] }) + catalogue('', true);
 }
 function viewCakes() {
-  return pageHero({ eyebrow: 'Cakes &amp; Custom Cakes', title: 'Cakes for every <em>celebration</em>', text: 'Birthday cakes, decadent chocolate, light cream cakes and soaked milk cakes, in sizes from 500 g. Or design your own.', image: 'img/products/cake-rainbow.svg', crumbs: [['Our Products', 'products'], ['Cakes & Custom Cakes']], actions: `<a href="#custom-cake" class="btn btn-gold btn-lg">Design a Custom Cake ${icon('arrow')}</a>` }) + catalogue('cakes') + customCakeForm();
+  return pageHero({ eyebrow: 'Cakes &amp; Custom Cakes', title: 'Cakes for every <em>celebration</em>', text: 'Cake pieces and plain cakes from our counter, or tell us about the cake you want for your celebration.', image: 'img/products/cake-rainbow.svg', crumbs: [['Our Products', 'products'], ['Cakes & Custom Cakes']], actions: `<a href="#custom-cake" class="btn btn-gold btn-lg">Design a Custom Cake ${icon('arrow')}</a>` }) + catalogue('cakes') + customCakeForm();
 }
-function viewBread() { return pageHero({ eyebrow: 'Bread &amp; Bakery', title: 'Fresh bread &amp; <em>everyday bakes</em>', text: 'Soft loaves, sweet and savoury buns, flaky puffs and tea-time snacks, baked fresh.', image: 'img/products/bread-wheat.svg', crumbs: [['Our Products', 'products'], ['Bread & Bakery']] }) + catalogue('bread'); }
-function viewPastries() { return pageHero({ eyebrow: 'Pastries &amp; Desserts', title: 'Little luxuries, <em>big smiles</em>', text: 'Pastries, cupcakes, cookies and macaroons: perfect for gifting, sharing or keeping to yourself.', image: 'img/products/pastry-redvelvet.svg', crumbs: [['Our Products', 'products'], ['Pastries & Desserts']] }) + catalogue('pastries'); }
+function viewBread() { return pageHero({ eyebrow: 'Bread &amp; Bakery', title: 'Fresh bread &amp; <em>everyday bakes</em>', text: 'Bread, toast, buns, veg, egg and chicken puffs, rolls and savouries.', image: 'img/products/bread-wheat.svg', crumbs: [['Our Products', 'products'], ['Bread & Bakery']] }) + catalogue('bread'); }
+function viewSweets() { return pageHero({ eyebrow: 'Sweets', title: 'Traditional <em>sweets</em>', text: 'Mysore pak, laddus, jangeri, kova, barfis, jamun, rasagulla and more, sold by weight or by the box.', image: 'img/products/sweet-box.svg', crumbs: [['Our Products', 'products'], ['Sweets']] }) + catalogue('sweets'); }
+function viewPastries() { return pageHero({ eyebrow: 'Pastries &amp; Desserts', title: 'Little luxuries, <em>big smiles</em>', text: 'Cool cakes, cup cakes, dil pasand, donuts and biscuits.', image: 'img/products/pastry-redvelvet.svg', crumbs: [['Our Products', 'products'], ['Pastries & Desserts']] }) + catalogue('pastries'); }
 
 function customCakeForm() {
   const me = st.me || {};
@@ -493,11 +496,11 @@ function customCakeForm() {
   return `<section class="section bg-ivory" id="custom"><div class="container split">
   <div><span class="eyebrow">${icon('cake')} Custom Cakes</span><h2>Your idea, <em>beautifully baked</em></h2>
     <p>Birthdays, weddings, anniversaries, baby showers, corporate events: share your occasion, flavour and design ideas, and our team will get back to you to confirm details and pricing.</p>
-    <ul class="check-list"><li>${icon('check')} Choose flavour, size and design</li><li>${icon('check')} Eggless options on request</li><li>${icon('check')} Photo-reference designs welcome on WhatsApp</li><li>${icon('check')} We recommend ordering 2–3 days in advance</li></ul></div>
+    <ul class="check-list"><li>${icon('check')} Choose flavour, size and design</li><li>${icon('check')} Ask us about eggless options</li><li>${icon('check')} Share reference photos on WhatsApp</li><li>${icon('check')} Order early so we can confirm availability</li></ul></div>
   <form class="form card" data-form="custom-cake" novalidate><h3>Request a custom cake</h3>
     <div class="field-row"><label class="field"><span>Your name</span><input id="cc-name" name="name" required autocomplete="name" value="${esc(me.name || '')}"></label><label class="field"><span>Mobile number</span><input id="cc-mobile" name="mobile" type="tel" inputmode="numeric" required autocomplete="tel" value="${esc(me.mobile || '')}"></label></div>
     <div class="field-row"><label class="field"><span>Occasion</span><select id="cc-occ" name="occasion">${opt(['Birthday', 'Anniversary', 'Wedding', 'Baby shower', 'Corporate event', 'Festival', 'Other'])}</select></label><label class="field"><span>Date needed</span><input id="cc-date" name="date" type="date" min="${ymd()}"></label></div>
-    <div class="field-row"><label class="field"><span>Flavour</span><select id="cc-flav" name="flavour">${opt(['Chocolate', 'Vanilla', 'Black Forest', 'Red Velvet', 'Butterscotch', 'Strawberry', 'Fresh Fruit', 'Rasmalai', 'Not sure, suggest one'])}</select></label><label class="field"><span>Approx. weight</span><select id="cc-wt" name="weight">${opt(['500 g', '1 kg', '1.5 kg', '2 kg', '3 kg+'])}</select></label></div>
+    <div class="field-row"><label class="field"><span>Flavour</span><select id="cc-flav" name="flavour">${opt(['Chocolate', 'Vanilla', 'Black Forest', 'Red Velvet', 'Butterscotch', 'Strawberry', 'Pineapple', 'Orange', 'Honey', 'Not sure, suggest one'])}</select></label><label class="field"><span>Approx. weight</span><select id="cc-wt" name="weight">${opt(['500 g', '1 kg', '1.5 kg', '2 kg', '3 kg+'])}</select></label></div>
     <div class="field-row"><label class="field"><span>Message on cake</span><input id="cc-msg" name="message_on_cake" maxlength="60" placeholder="e.g. Happy Birthday Ananya"></label><label class="field"><span>Eggless?</span><select id="cc-egg" name="eggless"><option>No preference</option><option>Yes, eggless</option></select></label></div>
     <label class="field"><span>Design ideas</span><textarea id="cc-design" name="design" rows="3" maxlength="1000" placeholder="Theme, colours, toppers, tiers…"></textarea></label>
     <p class="form-error" data-form-error hidden></p>
@@ -919,9 +922,9 @@ document.addEventListener('click', e => {
   const v = t.closest('[data-variant]');
   if (v) { const card = v.closest('[data-product]'); $$('[data-variant]', card).forEach(b => { b.classList.toggle('is-active', b === v); b.setAttribute('aria-checked', b === v); }); $('[data-price-display]', card).textContent = inr(v.dataset.price); return; }
   const add = t.closest('[data-add]');
-  if (add) { const card = add.closest('[data-product]'); const p = st.products.find(x => x.id === card.dataset.product); if (!p) return; const act = $('[data-variant].is-active', card); addToCart(p.id, act ? act.dataset.variant : p.variants[0].label); return; }
+  if (add) { const card = add.closest('[data-product]'); const p = st.products.find(x => x.id === card.dataset.product); if (!p || !p.variants.length) return; const act = $('[data-variant].is-active', card); addToCart(p.id, act ? act.dataset.variant : p.variants[0].label); return; }
   const wa = t.closest('[data-wa-order]');
-  if (wa) { const card = wa.closest('[data-product]'); const p = st.products.find(x => x.id === card.dataset.product); const act = $('[data-variant].is-active', card); const vv = act ? act.dataset.variant : (p.variants[0] || {}).label; const pr = act ? act.dataset.price : (p.variants[0] || {}).price; wa.href = waLink(`Hello ${BIZ()}! I'd like to order:\n• ${p.name} (${vv}) × 1 = ${inr(pr)}\n\nPlease confirm availability.`); return; }
+  if (wa) { const card = wa.closest('[data-product]'); const p = st.products.find(x => x.id === card.dataset.product); const act = $('[data-variant].is-active', card); const vv = act ? act.dataset.variant : (p.variants[0] || {}).label; const pr = act ? act.dataset.price : (p.variants[0] || {}).price; wa.href = waLink(vv ? `Hello ${BIZ()}! I'd like to order:\n• ${p.name} (${vv}) × 1 = ${inr(pr)}\n\nPlease confirm availability.` : `Hello ${BIZ()}! I'd like to order ${p.name}. Please tell me the price and availability.`); return; }
   if (t.closest('[data-open-cart]')) { openCart(); return; }
   if (t.closest('[data-close-cart]') || t.id === 'cart-backdrop') { closeCart(); return; }
   if (t.closest('[data-nav-toggle]') || t.id === 'mnav') { const m = $('#mnav'); m.hidden = !m.hidden; $('#menu-btn').setAttribute('aria-expanded', String(!m.hidden)); return; }
@@ -1055,7 +1058,7 @@ function adminProducts() {
   return `<div class="toolbar"><span class="muted">${plural(st.products.length, 'product')}</span><button class="btn btn-primary btn-sm" data-act="adm-product">${icon('plus')} Add product</button></div>
   <div class="panel scroll-x"><table class="list-table admin-table stack"><thead><tr><th></th><th>Product</th><th>Category</th><th>Sizes &amp; prices</th><th>Available</th><th></th></tr></thead><tbody>
   ${st.products.map(p => `<tr><td><img class="thumb" src="${esc(imgSrc(p))}" alt=""></td><td data-l="Product"><strong>${esc(p.name)}</strong>${p.badge ? ` <span class="tag tag-gold">${esc(p.badge)}</span>` : ''}<br><span class="muted tiny-cell">${[p.bestseller && 'Bestseller', p.featured && 'Featured', p.eggless && 'Eggless'].filter(Boolean).join(' · ')}</span></td>
-    <td data-l="Category">${esc((st.cats.find(c => c.id === p.cat) || {}).name || '—')}</td><td data-l="Prices" class="tiny-cell">${p.variants.map(v => `${esc(v.label)} ${inr(v.price)}`).join('<br>')}</td>
+    <td data-l="Category">${esc((st.cats.find(c => c.id === p.cat) || {}).name || '—')}</td><td data-l="Prices" class="tiny-cell">${p.variants.length ? p.variants.map(v => `${esc(v.label)} ${inr(v.price)}`).join('<br>') : 'Price on request'}</td>
     <td data-l="Available"><label class="switch"><input type="checkbox" ${p.available === false ? '' : 'checked'} data-act="adm-product-toggle" data-id="${esc(p.id)}" aria-label="Available"><span></span></label></td>
     <td class="actions"><button class="btn btn-outline btn-sm" data-act="adm-product" data-id="${esc(p.id)}">Edit</button><button class="icon-del" data-act="adm-product-del" data-id="${esc(p.id)}" aria-label="Delete">${icon('trash')}</button></td></tr>`).join('')}
   </tbody></table></div>`;
@@ -1071,7 +1074,7 @@ function adminProductModal(id) {
     <details><summary style="cursor:pointer;font-weight:600;font-size:.9rem">Or choose an illustration</summary><div class="thumb-pick mt" id="pm-imgs">${BUILTIN_IMAGES.map(i => `<button type="button" data-act="adm-pick-img" data-img="${i}" class="${!p.imageAsset && p.image === i ? 'is-active' : ''}"><img src="img/products/${i}.svg" alt="${i}" loading="lazy"></button>`).join('')}</div></details>
     <div class="field-row"><label class="field"><span>Name</span><input name="name" required maxlength="80" value="${esc(p.name)}"></label><label class="field"><span>Category</span><select name="cat">${st.cats.map(c => `<option value="${esc(c.id)}" ${c.id === p.cat ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></label></div>
     <label class="field"><span>Description</span><textarea name="description" rows="2" maxlength="400">${esc(p.description)}</textarea></label>
-    <div><span class="field"><span>Sizes &amp; prices (₹)</span></span><div id="pm-variants">${p.variants.map(variantRow).join('')}</div><button type="button" class="btn btn-outline btn-sm" data-act="adm-add-variant">${icon('plus')} Add size</button></div>
+    <div><span class="field"><span>Sizes &amp; prices (₹) — leave empty for “Price on request”</span></span><div id="pm-variants">${p.variants.map(variantRow).join('')}</div><button type="button" class="btn btn-outline btn-sm" data-act="adm-add-variant">${icon('plus')} Add size</button></div>
     <div class="field-row"><label class="field"><span>Badge <em>(optional)</em></span><input name="badge" maxlength="20" value="${esc(p.badge || '')}" placeholder="e.g. Bestseller"></label><label class="field"><span>Sort order</span><input name="sort" type="number" value="${Number(p.sort) || 0}"></label></div>
     <div class="checks">${chk('available', 'Available')}${chk('bestseller', 'Best seller')}${chk('featured', 'Featured')}${chk('eggless', 'Eggless')}</div>
     <p class="form-error" data-form-error hidden></p><button class="btn btn-primary" type="submit">Save product</button></form>`);
@@ -1089,8 +1092,7 @@ async function adminSaveProduct(f, btn) {
   const labels = $$('[name="vlabel"]', f).map(i => i.value.trim()), prices = $$('[name="vprice"]', f).map(i => i.value);
   const variants = labels.map((l, i) => ({ label: l.slice(0, 30), price: Math.round(Number(prices[i])) })).filter(v => v.label && Number.isFinite(v.price) && v.price >= 0);
   if (!String(d.name || '').trim()) return showErr(f, 'Please enter a name.');
-  if (!variants.length) return showErr(f, 'Add at least one size with a price.');
-  if (new Set(variants.map(v => v.label)).size !== variants.length) return showErr(f, 'Each size needs a different name.');
+    if (new Set(variants.map(v => v.label)).size !== variants.length) return showErr(f, 'Each size needs a different name.');
   const id = f.dataset.id || `${slugify(d.name)}-${rid(3).toLowerCase()}`;
   const obj = { name: d.name.trim().slice(0, 80), cat: d.cat || '', description: String(d.description || '').trim().slice(0, 400), variants, badge: String(d.badge || '').trim().slice(0, 20), image: BUILTIN_IMAGES.includes(d.image) ? d.image : 'placeholder', imageAsset: /^[\w-]+$/.test(d.imageAsset || '') ? d.imageAsset : '', available: !!d.available, bestseller: !!d.bestseller, featured: !!d.featured, eggless: !!d.eggless, sort: Number(d.sort) || 0, updatedAt: new Date().toISOString() };
   await busy(btn, async () => { try { await doc('products/' + id).set(obj); closeModal(); toast('Product saved'); } catch (e) { showErr(f, errMsg(e)); } });
@@ -1340,10 +1342,10 @@ async function adminAdjustPoints(f, btn) {
 }
 
 const ADMIN_VIEWS = { overview: adminOverview, orders: adminOrders, products: adminProducts, categories: adminCategories, offers: adminOffers, coupons: adminCoupons, students: adminStudents, customers: adminCustomers, referrals: adminReferrals, enquiries: adminEnquiries, reports: adminReports, verify: adminVerify, settings: adminSettings };
-const VIEW_FN = { home: viewHome, about: viewAbout, products: viewProducts, cakes: viewCakes, 'custom-cake': viewCakes, bread: viewBread, pastries: viewPastries, offers: viewOffers, 'student-pass': viewStudent, rewards: viewRewards, contact: viewContact, checkout: viewCheckout, account: viewAccount, admin: viewAdmin };
+const VIEW_FN = { home: viewHome, about: viewAbout, products: viewProducts, sweets: viewSweets, cakes: viewCakes, 'custom-cake': viewCakes, bread: viewBread, pastries: viewPastries, offers: viewOffers, 'student-pass': viewStudent, rewards: viewRewards, contact: viewContact, checkout: viewCheckout, account: viewAccount, admin: viewAdmin };
 
 // Export rows for "copy as Markdown"
-addEventListener('claude:export', e => { if (st.products.length && e.detail && e.detail.setRows) e.detail.setRows('#main', st.products.map(p => ({ Product: p.name, Category: (st.cats.find(c => c.id === p.cat) || {}).name || '', Prices: p.variants.map(v => `${v.label} ${inr(v.price)}`).join(', ') }))); });
+addEventListener('claude:export', e => { if (st.products.length && e.detail && e.detail.setRows) e.detail.setRows('#main', st.products.map(p => ({ Product: p.name, Category: (st.cats.find(c => c.id === p.cat) || {}).name || '', Prices: p.variants.length ? p.variants.map(v => `${v.label} ${inr(v.price)}`).join(', ') : 'Price on request' }))); });
 
 // state kept across a new version: route and form fields
 const hot = window.claude && window.claude.hot;

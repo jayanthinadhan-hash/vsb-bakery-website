@@ -20,10 +20,10 @@ The VSB logo lives in `public/img/brand/`: `vsb-logo-original.png` is the full-r
 
 ## Before launch: checklist for the owner
 
-The site ships with **sample** content so it looks complete. None of it is real business data.
+The products and prices come from the shop's own price list (`src/catalogue.js`). Contact details are the shop's own. The offers are starter text to review.
 
 1. **Admin → Settings → Business details:** add phone, WhatsApp number (with country code, e.g. `91XXXXXXXXXX`), email, address, business hours, Instagram/Facebook links, and your Google Maps link and embed URL. Blank fields are hidden on the site. Until the WhatsApp number is set, WhatsApp buttons open WhatsApp without a recipient.
-2. **Admin → Products:** replace the sample prices and upload real product photos. Each illustration is a placeholder.
+2. **Admin → Products:** add prices for the items marked “Price on request” (savouries, beverages, Putharekulu) and upload real product photos. Each illustration is a placeholder.
 3. **Admin → Settings:** check the loyalty, Student Pass and delivery numbers (defaults: 1 point per ₹20, 1 point = ₹1, 10% student discount, 12-month validity). These are suggestions, not decisions.
 4. **Admin → Offers / Coupons:** edit the sample offers and create real coupon codes.
 5. **Admin → Settings → Testimonials:** add genuine customer reviews. Until then the home page shows a feedback invitation instead of invented reviews.
@@ -80,7 +80,7 @@ This needs your own merchant account and API keys, so it isn't wired in.
 
 ```
 server.js            app setup, security headers, admin bootstrap, backups
-src/db.js            schema & settings     src/seed.js       sample catalogue
+src/db.js            schema & settings     src/seed.js       first-run catalogue (src/catalogue.js)
 src/auth.js          sessions, hashing     src/services.js   pricing, points, referrals
 src/api.js           public API            src/admin-api.js  admin API
 src/pages.js         server-rendered pages src/render.js     layout & components
@@ -90,4 +90,4 @@ scripts/gen-images.js                      regenerates the placeholder illustrat
 
 ## Claude artifact version
 
-`artifact/` holds a single-page version of the site that runs as a Claude artifact, with data in the artifact database instead of the Node server. `artifact-seed/` holds the starter catalogue (categories, sample products, offers and default settings) that was loaded into that database.
+`artifact/` holds a single-page version of the site that runs as a Claude artifact, with data in the artifact database instead of the Node server. `artifact-seed/` holds the starter offers and settings, and `artifact-seed/catalogue/` the price-list catalogue (built by `node scripts/build-artifact-catalogue.js`), that were loaded into that database.
