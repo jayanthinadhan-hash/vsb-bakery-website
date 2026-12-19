@@ -546,7 +546,7 @@
     $('[data-pos-grid]').innerHTML = list.length ? list.map(p => {
       const s = p.stock;
       const stockTag = s ? `<em class="${s.qty <= 0 ? 'out' : s.qty <= s.low ? 'low' : ''}">${+Number(s.qty).toFixed(3)} left</em>` : '';
-      return `<button class="pos-item" data-pid="${p.id}"><strong>${esc(p.name)}</strong><span>${priceText(p)}</span>${stockTag}</button>`;
+      return `<button class="pos-item" data-pid="${p.id}"><img src="${esc(p.image || '/img/products/placeholder.svg')}" alt="" loading="lazy" decoding="async"><div class="pi-text"><strong>${esc(p.name)}</strong><span>${priceText(p)}</span>${stockTag}</div></button>`;
     }).join('') : '<p class="muted">No items match. Use “Loose item” for anything not in the list.</p>';
     $$('[data-pid]').forEach(b => b.addEventListener('click', () => pickProduct(Number(b.dataset.pid))));
   }
@@ -617,7 +617,8 @@
     box.innerHTML = `<div class="panel-head"><h2>Bill</h2>${pos.lines.length ? '<button class="link-btn" data-clear>Clear</button>' : ''}</div>
       ${pos.lines.length ? `<ul class="pos-lines">${pos.lines.map(l => {
         const s = l.productId && stockOf(l.productId);
-        return `<li data-key="${l.key}">
+        const img = (l.productId && (pos.catalogue.products.find(p => p.id === l.productId) || {}).image) || '/img/products/placeholder.svg';
+        return `<li data-key="${l.key}"><img class="pl-img" src="${esc(img)}" alt="">
           <div class="pl-name"><strong>${esc(l.name)}</strong><span>${l.weighed ? `${inr(l.price)}/kg` : `${esc(l.variant || '')}${l.variant ? ' · ' : ''}${money(l.price)}`}</span>${s && s.qty - l.qty < 0 ? `<em class="warn">Stock shows ${+Number(s.qty).toFixed(3)} left</em>` : ''}</div>
           <div class="pl-qty">${l.weighed ? `<input type="number" min="1" step="1" value="${Math.round(l.qty * 1000)}" data-grams aria-label="Grams"><small>g</small>`
             : `<button data-dec aria-label="Less">−</button><input type="number" min="0.001" step="any" value="${l.qty}" data-qty aria-label="Quantity"><button data-inc aria-label="More">+</button>`}</div>
