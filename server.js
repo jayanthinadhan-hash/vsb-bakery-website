@@ -46,7 +46,8 @@ const YEAR = 'public, max-age=31536000, immutable';
 const staticFiles = express.static(path.join(__dirname, 'public'), { index: false, cacheControl: false });
 app.use((req, res, next) => {
   const long = req.query.v || req.path.startsWith('/fonts/');
-  res.setHeader('Cache-Control', long ? YEAR : (process.env.NODE_ENV === 'production' ? 'public, max-age=604800' : 'no-cache'));
+  const fresh = req.path === '/sw.js' || req.path.endsWith('.webmanifest');
+  res.setHeader('Cache-Control', long ? YEAR : (fresh || process.env.NODE_ENV !== 'production' ? 'no-cache' : 'public, max-age=604800'));
   staticFiles(req, res, err => { res.removeHeader('Cache-Control'); next(err); });
 });
 app.use('/uploads', express.static(require('./src/uploads').PUBLIC_UPLOADS, { index: false, dotfiles: 'deny', cacheControl: false, setHeaders: res => res.setHeader('Cache-Control', YEAR) }));

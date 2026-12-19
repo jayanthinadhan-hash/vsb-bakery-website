@@ -7,6 +7,7 @@ const A = require('./auth');
 const S = require('./services');
 const { studentIdUpload, looksLikeImage } = require('./uploads');
 
+const push = require('./push');
 const r = express.Router();
 const str = (v, max = 200) => String(v ?? '').trim().slice(0, max);
 const bad = (res, msg, code = 400) => res.status(code).json({ error: msg });
@@ -156,6 +157,8 @@ r.post('/orders', A.rateLimit('order', 20, 60 * 60e3), (req, res) => {
   const lines = quote.lines.map(l => `• ${l.name} (${l.variant}) × ${l.qty} = ₹${l.lineTotal}`).join('\n');
   const msg = `Hello ${s.business_name}! I've placed an order.\n\nOrder: ${order.code}\nName: ${name}\nMobile: ${mobile}\n${fulfilment === 'delivery' ? `Delivery to: ${address}` : 'Store pickup'}${b.preferredTime ? `\nPreferred time: ${str(b.preferredTime, 60)}` : ''}\n\n${lines}\n\nTotal: ₹${quote.total}\n\nPlease confirm my order. Thank you!`;
   res.json({ ok: true, code: order.code, total: quote.total, whatsappUrl: whatsappLink(s, msg) });
+  const items = quote.lines.map(l => `${l.name} (${l.variant}) ×${l.qty}`).join(', ');
+  push.notifyAdmins({ title: `New order ${order.code} · ₹${quote.total}`, body: `${name} · ${fulfilment === 'delivery' ? 'Delivery' : 'Pickup'}\n${items}`.slice(0, 300), url: '/admin#orders', tag: order.code });
 });
 
 r.get('/orders/:code', A.rateLimit('track', 60, 15 * 60e3), (req, res) => {
@@ -185,6 +188,8 @@ r.post('/enquiries', A.rateLimit('enquiry', 8, 60 * 60e3), (req, res) => {
   run('INSERT INTO enquiries(name, mobile, email, type, message, details) VALUES (?,?,?,?,?,?)',
     name, mobile, str(req.body.email, 120), type, str(req.body.message, 2000), JSON.stringify(details));
   res.json({ ok: true });
+  const kind = { custom_cake: 'Custom cake request', bulk: 'Bulk order enquiry', general: 'New enquiry', feedback: 'New feedback' }[type];
+  push.notifyAdmins({ title: `${kind} from ${name}`, body: (type === 'custom_cake' ? [details.occasion, details.flavour, details.weight, details.date].filter(Boolean).join(' · ') : str(req.body.message, 200)) || mobile, url: '/admin#enquiries' });
 });
 
 // ---------------- Student Pass ----------------

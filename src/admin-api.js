@@ -11,6 +11,19 @@ const { productUpload, looksLikeImage, PRIVATE_UPLOADS, PUBLIC_UPLOADS } = requi
 const r = express.Router();
 r.use(A.requireAdmin);
 
+// ---- Phone notifications (Web Push) ----
+const push = require('./push');
+r.get('/push', (req, res) => res.json({ publicKey: push.publicKey(), devices: push.count() }));
+r.post('/push/subscribe', (req, res) => {
+  if (!push.subscribe(req.user.id, req.body.subscription, req.get('user-agent'))) return bad(res, 'This browser did not give a valid notification subscription.');
+  res.json({ ok: true, devices: push.count() });
+});
+r.post('/push/unsubscribe', (req, res) => { push.unsubscribe(req.body.endpoint); res.json({ ok: true, devices: push.count() }); });
+r.post('/push/test', async (req, res) => {
+  const r2 = await push.notifyAdmins({ title: 'Order alerts are on ✅', body: 'New orders and cake requests will appear here.', url: '/admin' });
+  res.json({ ok: true, ...r2 });
+});
+
 const str = (v, max = 200) => String(v ?? '').trim().slice(0, max);
 const int = (v, d = 0) => { const n = Math.floor(Number(v)); return Number.isFinite(n) ? n : d; };
 const bool = v => (v === true || v === 1 || v === '1' || v === 'true' || v === 'on') ? 1 : 0;

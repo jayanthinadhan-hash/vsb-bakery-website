@@ -14,7 +14,8 @@
     "express": "^4.22.3",
     "multer": "^2.5.0",
     "qrcode": "^1.5.4",
-    "sharp": "^0.35.6"
+    "sharp": "^0.35.6",
+    "web-push": "^3.6.7"
   },
   "engines": {
     "node": ">=22.5"

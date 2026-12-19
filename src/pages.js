@@ -546,6 +546,7 @@ r.get('/admin', (req, res) => {
   const isAdmin = req.user && req.user.role === 'admin';
   res.send(`<!DOCTYPE html><html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Admin | ${esc(s.business_name)}</title><meta name="robots" content="noindex"><link rel="icon" href="/img/favicon-48.png" type="image/png">
+<link rel="manifest" href="/admin.webmanifest"><meta name="theme-color" content="#3B2418"><link rel="apple-touch-icon" href="/img/brand/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="VSB Admin">
 <link rel="stylesheet" href="/css/style.css?v=${R.ASSET_V}"><link rel="stylesheet" href="/css/admin.css?v=${R.ASSET_V}"></head>
 <body class="admin-body">
 ${isAdmin ? `<div class="admin-shell" data-admin>
@@ -561,7 +562,7 @@ ${isAdmin ? `<div class="admin-shell" data-admin>
 </div>
 <div class="modal" data-modal hidden><div class="modal-card"><button class="icon-btn modal-close" data-modal-close aria-label="Close">${icon('close')}</button><div data-modal-body></div></div></div>
 <div class="toast-wrap" data-toasts aria-live="polite"></div>
-<script src="/js/admin.js" defer></script>`
+<script src="/js/admin.js?v=${R.ASSET_V}" defer></script>`
     : `<div class="admin-login"><div class="admin-login-card card">${R.logo('admin-logo')}<h1>VSB Admin</h1>
       ${req.user ? '<p class="form-error">This account doesn\'t have admin access. Log out and sign in with an admin account.</p><button class="btn btn-outline btn-block" data-logout>Log out</button>' : `
       <form class="form" data-admin-login novalidate>
@@ -571,7 +572,7 @@ ${isAdmin ? `<div class="admin-shell" data-admin>
         <button class="btn btn-primary btn-block">Log in</button>
       </form>`}
       <a href="/" class="tiny">← Back to website</a></div></div>
-      <div class="toast-wrap" data-toasts></div><script src="/js/admin.js" defer></script>`}
+      <div class="toast-wrap" data-toasts></div><script src="/js/admin.js?v=${R.ASSET_V}" defer></script>`}
 </body></html>`);
 });
 

@@ -27,6 +27,21 @@ and continue from step 3.
 7. Open that address on your phone. 🎉
 8. Go to `/admin` on that address and log in with the mobile number and password from step 4. Your WhatsApp number, phone, both branch addresses, hours, Instagram and map links are already filled in (Admin → Settings). Replace the sample prices and photos in **Products** before you share the address.
 
+## Get a notification on your phone for every order
+
+Do this once on each phone that should get alerts (yours, a staff member's).
+
+**Android:**
+1. Open the website's `/admin` address in **Chrome** and log in.
+2. On the Dashboard, tap **Turn on order alerts**, then tap **Allow**.
+3. A test notification arrives. From now on every new order and cake request shows a notification, even when Chrome is closed. Tap it to open the order.
+
+**iPhone (iOS 16.4 or later):**
+1. Open `/admin` in **Safari**, tap **Share** → **Add to Home Screen**.
+2. Open **VSB Admin** from your home screen, log in, and tap **Turn on order alerts** → **Allow**.
+
+If you tapped **Block** by mistake, open the browser's site settings for the website, allow Notifications, and reload the page. To stop alerts on a phone, tap **Turn off on this phone**.
+
 ## Updates
 
 Every time new code is pushed to the repository's `main` branch, Render rebuilds and updates the site automatically. Orders, customers, product photos and settings are kept on the disk, so updates don't touch them.

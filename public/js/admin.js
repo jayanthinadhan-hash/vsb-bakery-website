@@ -160,6 +160,7 @@
     const tile = (label, value, sub, href) => `<a class="kpi" ${href ? `href="${href}"` : ''}><span>${label}</span><strong>${value}</strong>${sub ? `<em>${sub}</em>` : ''}</a>`;
     content.innerHTML = `
       ${o.sampleNotice ? `<div class="admin-alert"><strong>Your catalogue is showing sample data.</strong> Replace product photos and prices in <a href="#products">Products</a>, add your phone, WhatsApp, address and hours in <a href="#settings">Settings</a>, then switch off the "sample catalogue" notice.</div>` : ''}
+      <section class="panel alerts-panel" data-alerts><div class="panel-head"><h2>Order alerts on this phone</h2></div><p class="muted">Checking…</p></section>
       <div class="kpis">
         ${tile('Today', inr(o.today.revenue), n(o.today.orders, 'order'))}
         ${tile('Last 7 days', inr(o.week.revenue), n(o.week.orders, 'order'))}
@@ -174,7 +175,52 @@
           ${o.topProducts.length ? `<table class="list-table"><thead><tr><th>Product</th><th>Qty</th><th style="text-align:right">Revenue</th></tr></thead><tbody>${o.topProducts.map(p => `<tr><td>${esc(p.name)}</td><td>${p.qty}</td><td style="text-align:right">${inr(p.revenue)}</td></tr>`).join('')}</tbody></table>` : '<p class="muted">No sales yet.</p>'}</section>
       </div>`;
     bindChart(content);
+    alertsPanel($('[data-alerts]', content));
   };
+
+  // ---------- Phone notifications for new orders (Web Push) ----------
+  const b64ToBytes = b64 => { const s = atob((b64 + '='.repeat((4 - b64.length % 4) % 4)).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(s, c => c.charCodeAt(0)); };
+  async function alertsPanel(box) {
+    if (!box) return;
+    const head = '<div class="panel-head"><h2>Order alerts on this phone</h2></div>';
+    const show = (html) => { box.innerHTML = head + html; };
+    const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+    if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
+      return show(ios && !standalone
+        ? '<p>On iPhone: tap <strong>Share</strong> → <strong>Add to Home Screen</strong>, open <strong>VSB Admin</strong> from your home screen, log in, and turn on alerts here.</p>'
+        : '<p class="muted">This browser can’t show notifications. On Android, open this page in <strong>Chrome</strong>.</p>');
+    }
+    let info = { devices: 0 };
+    try { info = await api('/api/admin/push'); } catch (e) { return show(`<p class="form-error">${esc(e.message)}</p>`); }
+    const reg = await navigator.serviceWorker.register('/sw.js');
+    await navigator.serviceWorker.ready;
+    const sub = await reg.pushManager.getSubscription();
+    const devices = n => `<p class="tiny muted">${n} device${n === 1 ? '' : 's'} receiving alerts.</p>`;
+    if (Notification.permission === 'denied') {
+      return show('<p>Notifications are blocked for this site. Open your browser’s site settings for this address, allow <strong>Notifications</strong>, then reload this page.</p>' + devices(info.devices));
+    }
+    if (sub) {
+      show(`<p><span class="status-pill s-completed">On</span> This phone gets a notification for every new order and cake request, even when the browser is closed.</p>
+        <div class="btn-row"><button class="btn btn-outline btn-sm" data-push-test>Send a test</button><button class="btn btn-outline btn-sm" data-push-off>Turn off on this phone</button></div>${devices(info.devices)}`);
+      $('[data-push-test]', box).addEventListener('click', async () => { try { const r = await api('/api/admin/push/test', { method: 'POST' }); toast(r.sent ? 'Test sent: check your notifications' : 'No device received it. Turn alerts off and on again.', !r.sent); } catch (e) { fail(e); } });
+      $('[data-push-off]', box).addEventListener('click', async () => { try { await api('/api/admin/push/unsubscribe', { method: 'POST', body: { endpoint: sub.endpoint } }); await sub.unsubscribe(); toast('Alerts turned off on this phone'); alertsPanel(box); } catch (e) { fail(e); } });
+      return;
+    }
+    show(`<p>Get a notification on this phone whenever a customer places an order or sends a cake request. Do this on each phone that should get alerts.</p>
+      <button class="btn btn-primary" data-push-on>Turn on order alerts</button>${devices(info.devices)}`);
+    $('[data-push-on]', box).addEventListener('click', async e => {
+      e.target.disabled = true;
+      try {
+        if (await Notification.requestPermission() !== 'granted') throw new Error('Notifications were not allowed.');
+        const s = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(info.publicKey) });
+        await api('/api/admin/push/subscribe', { method: 'POST', body: { subscription: s.toJSON() } });
+        await api('/api/admin/push/test', { method: 'POST' });
+        toast('Order alerts are on. A test notification was sent.');
+      } catch (err) { fail(err); }
+      alertsPanel(box);
+    });
+  }
 
   // ======================= Orders =======================
   const STATUSES = [['placed', 'Order placed'], ['confirmed', 'Confirmed'], ['baking', 'Being prepared'], ['ready', 'Ready for pickup'], ['out_for_delivery', 'Out for delivery'], ['completed', 'Completed'], ['cancelled', 'Cancelled']];
