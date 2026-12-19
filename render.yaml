@@ -1,0 +1,25 @@
+# Render Blueprint: creates the website with a persistent disk for the
+# database, product photos, student ID photos and daily backups.
+services:
+  - type: web
+    name: vijaya-sweets-bakery
+    runtime: docker
+    plan: starter          # a paid plan is required for a persistent disk
+    region: singapore      # closest Render region to India
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: TRUST_PROXY
+        value: "1"
+      - key: DATA_DIR
+        value: /var/data
+      - key: ADMIN_MOBILE
+        sync: false        # you'll be asked for this when creating the service
+      - key: ADMIN_PASSWORD
+        sync: false        # choose a strong password; never commit it
+    disk:
+      name: vsb-data
+      mountPath: /var/data
+      sizeGB: 1

@@ -5,8 +5,9 @@ const crypto = require('crypto');
 const multer = require('multer');
 const { DATA_DIR } = require('./db');
 
-// Public product photos vs. private student ID documents (never served statically).
-const PUBLIC_UPLOADS = path.join(__dirname, '..', 'public', 'uploads');
+// Public product photos (served at /uploads) vs. private student ID documents (never served statically).
+// Both live under DATA_DIR so they survive redeploys on hosts with a persistent disk.
+const PUBLIC_UPLOADS = path.join(DATA_DIR, 'uploads');
 const PRIVATE_UPLOADS = path.join(DATA_DIR, 'private-uploads');
 fs.mkdirSync(PUBLIC_UPLOADS, { recursive: true });
 fs.mkdirSync(PRIVATE_UPLOADS, { recursive: true });

@@ -36,7 +36,9 @@ app.use((req, res, next) => {
   next();
 });
 
+app.get('/healthz', (_req, res) => { one('SELECT 1 AS ok'); res.type('text/plain').send('ok'); });
 app.use(express.static(path.join(__dirname, 'public'), { maxAge: process.env.NODE_ENV === 'production' ? '7d' : 0, index: false }));
+app.use('/uploads', express.static(require('./src/uploads').PUBLIC_UPLOADS, { maxAge: '30d', index: false, dotfiles: 'deny' }));
 app.use(express.json({ limit: '200kb' }));
 app.use(express.urlencoded({ extended: false, limit: '200kb' }));
 app.use(A.loadUser);

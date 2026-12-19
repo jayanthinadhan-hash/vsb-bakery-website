@@ -52,9 +52,11 @@ The site ships with **sample** content so it looks complete. None of it is real 
 
 - Automatic daily snapshot to `data/backups/`, keeping the latest 14.
 - **Admin → Settings → Download database backup** for an on-demand copy.
-- Everything (database, private uploads, backups) lives in `data/`, and product photos in `public/uploads/`. Back these up off the server too. Set `DATA_DIR` to store data elsewhere.
+- Everything the site stores (database, product photos, student ID photos, backups) lives in `data/`. Set `DATA_DIR` to store it elsewhere, e.g. on a persistent disk. Back it up off the server too.
 
 ## Deployment
+
+**Step-by-step guide to putting the site online: [DEPLOY.md](DEPLOY.md)** (Render, one-click blueprint included).
 
 Any host that runs Node 22.5+ with a persistent disk works (a VPS, Render, Railway, Fly.io and similar; serverless platforms without a disk are **not** suitable).
 
