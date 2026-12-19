@@ -87,3 +87,7 @@ src/pages.js         server-rendered pages src/render.js     layout & components
 public/css, public/js, public/img          styles, browser scripts, illustrations
 scripts/gen-images.js                      regenerates the placeholder illustrations
 ```
+
+## Claude artifact version
+
+`artifact/` holds a single-page version of the site that runs as a Claude artifact, with data in the artifact database instead of the Node server. `artifact-seed/` holds the starter catalogue (categories, sample products, offers and default settings) that was loaded into that database.

@@ -1,0 +1,65 @@
+/* Artifact additions: Vijaya Sweets & Bakery app */
+:root { color-scheme: light; }
+html { scroll-padding-top: 90px; }
+body { overflow-x: clip; }
+* { min-width: 0; }
+.hero-art img, .page-hero-art img { width: 100%; }
+
+/* Admin inside the storefront */
+.admin-wrap { background: var(--cream-100); min-height: 70vh; }
+.admin-wrap .admin-shell { min-height: 0; grid-template-columns: 240px minmax(0, 1fr); }
+.admin-wrap .admin-side { position: sticky; top: var(--header-h); height: calc(100vh - var(--header-h)); transform: none; width: auto; z-index: 5; }
+.admin-wrap .admin-top { top: var(--header-h); z-index: 6; }
+.admin-tabs-m { display: none; }
+@media (max-width: 900px) {
+  .admin-wrap .admin-shell { grid-template-columns: minmax(0, 1fr); }
+  .admin-wrap .admin-side { display: none; }
+  .admin-tabs-m { display: flex; gap: .4rem; overflow-x: auto; padding: .6rem 1rem; background: var(--choc-900); position: sticky; top: var(--header-h); z-index: 7; scrollbar-width: none; }
+  .admin-tabs-m a { flex: none; color: rgba(251,247,240,.8); font-size: .85rem; font-weight: 600; padding: .55rem .9rem; border-radius: 999px; border: 1px solid rgba(251,247,240,.15); min-height: 40px; display: inline-flex; align-items: center; gap: .35rem; }
+  .admin-tabs-m a.is-active { background: var(--gold-500); color: var(--choc-900); border-color: var(--gold-500); }
+  .admin-tabs-m em { font-style: normal; background: var(--choc-900); color: var(--gold-300); border-radius: 999px; padding: 0 6px; font-size: .72rem; }
+  .admin-wrap .admin-top { position: static; }
+}
+
+/* Report bars */
+.bars { display: grid; gap: .45rem; }
+.bar-row { display: grid; grid-template-columns: 74px minmax(0, 1fr) 92px; gap: .7rem; align-items: center; font-size: .85rem; }
+.bar-row .track { background: var(--cream-200); border-radius: 999px; height: 14px; overflow: hidden; }
+.bar-row .fill { background: linear-gradient(90deg, var(--gold-400), var(--gold-600)); height: 100%; border-radius: 999px; min-width: 2px; }
+.bar-row b { text-align: right; font-variant-numeric: tabular-nums; }
+.bar-row span { color: var(--muted); }
+
+/* QR on the membership card */
+.mc-qr svg, .mc-qr img { width: 100%; height: 100%; display: block; background: #fff; border-radius: 6px; }
+.qr-big { width: 220px; margin: 1rem auto; background: #fff; padding: 10px; border-radius: 14px; border: 1px solid var(--line); }
+.qr-big svg { width: 100%; height: auto; display: block; }
+
+.gate { text-align: center; display: grid; gap: .8rem; justify-items: center; }
+.gate .ico { width: 2.4rem; height: 2.4rem; color: var(--gold-600); }
+.status-pill { display: inline-block; padding: .2rem .7rem; border-radius: 999px; font-size: .75rem; font-weight: 700; background: var(--cream-200); color: var(--choc-700); white-space: nowrap; }
+.status-pill.s-placed { background: #FBEFD5; color: #8A5A12; }
+.status-pill.s-confirmed, .status-pill.s-preparing { background: #E6EEF7; color: #2F557F; }
+.status-pill.s-ready, .status-pill.s-out_for_delivery { background: #EFE6F7; color: #5B3B80; }
+.status-pill.s-completed, .status-pill.s-approved { background: #E3F0E1; color: var(--green); }
+.status-pill.s-cancelled, .status-pill.s-rejected { background: #F6E1DC; color: var(--red); }
+.status-pill.s-pending { background: #FBEFD5; color: #8A5A12; }
+.thumb-pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: .4rem; max-height: 220px; overflow-y: auto; padding: .3rem; border: 1px solid var(--line); border-radius: 12px; }
+.thumb-pick button { border: 2px solid transparent; border-radius: 10px; padding: 2px; background: var(--cream-50); }
+.thumb-pick button.is-active { border-color: var(--gold-500); }
+.thumb-pick img { width: 100%; aspect-ratio: 5/4; object-fit: cover; border-radius: 8px; }
+.inline-form { display: flex; gap: .5rem; flex-wrap: wrap; align-items: end; }
+.inline-form .field { flex: 1 1 160px; margin: 0; }
+.note-line { font-size: .8rem; color: var(--muted); margin: .4rem 0 0; }
+.flag { color: var(--red); font-weight: 700; font-size: .8rem; }
+.json-out { width: 100%; min-height: 160px; font: 12px/1.4 ui-monospace, Menlo, monospace; border: 1px solid var(--line); border-radius: 10px; padding: .6rem; background: var(--cream-50); }
+.list-table td, .list-table th { padding: .55rem .5rem; }
+.scroll-x { overflow-x: auto; }
+@media (max-width: 600px) {
+  .bar-row { grid-template-columns: 58px minmax(0, 1fr) 78px; font-size: .78rem; }
+  .stack thead { display: none; }
+  .stack tr { display: grid; padding-block: 10px; border-bottom: 1px solid var(--line); }
+  .stack td { display: flow-root; border: 0; padding: 3px 0; padding-inline-start: 7.5em; text-align: start !important; }
+  .stack td::before { content: attr(data-l); float: inline-start; width: 7em; margin-inline-start: -7.5em; color: var(--muted); font-size: .78rem; }
+  .stack td:empty { display: none; }
+}
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

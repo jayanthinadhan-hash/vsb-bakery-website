@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 480" width="600" height="480">
+<defs>
+<radialGradient id="bg" cx="50%" cy="38%" r="75%"><stop offset="0" stop-color="#fbf6ef"/><stop offset=".65" stop-color="#F7EEE2"/><stop offset="1" stop-color="#e8e0d4"/></radialGradient>
+<radialGradient id="shadow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#3B2418" stop-opacity=".28"/><stop offset="1" stop-color="#3B2418" stop-opacity="0"/></radialGradient>
+<linearGradient id="gold" x1="0" x2="1"><stop offset="0" stop-color="#E7CD95"/><stop offset=".5" stop-color="#C49A4A"/><stop offset="1" stop-color="#A87E33"/></linearGradient>
+</defs>
+<rect width="600" height="480" fill="url(#bg)"/>
+<circle cx="300" cy="230" r="205" fill="none" stroke="#EAD9C2" stroke-width="1.2"/>
+<circle cx="300" cy="230" r="188" fill="none" stroke="#EAD9C2" stroke-width=".6" stroke-dasharray="2 6"/>
+<g transform="translate(300 262) scale(1.12) translate(-300 -262)"><ellipse cx="300" cy="402" rx="200" ry="22" fill="url(#shadow)"/><g>
+<path d="M231 357.25 q0 44.85 69 44.85 q69 0 69 -44.85 z" fill="#e0a7b2"/>
+<path d="M227 358.975 h146" stroke="#c3929b" stroke-width="6.8999999999999995" stroke-dasharray="3 3" stroke-linecap="round"/>
+<rect x="234" y="336.55" width="132" height="20.7" rx="10.35" fill="#FFF4F6"/>
+<path d="M227 336.55 h146" stroke="#c3929b" stroke-width="6.8999999999999995" stroke-dasharray="3 3" stroke-linecap="round"/>
+<path d="M231 334.825 q0 -55.2 69 -55.2 q69 0 69 55.2 z" fill="#F4B6C2"/>
+<ellipse cx="279.3" cy="303.775" rx="30.36" ry="9.66" fill="#fff" opacity=".35"/></g><g>
+<path d="M237 277.75 q0 40.95 63 40.95 q63 0 63 -40.95 z" fill="#b0c78e"/>
+<path d="M233 279.325 h134" stroke="#99ad7b" stroke-width="6.300000000000001" stroke-dasharray="3 3" stroke-linecap="round"/>
+<rect x="240" y="258.85" width="120" height="18.9" rx="9.45" fill="#FFF8EA"/>
+<path d="M233 258.85 h134" stroke="#99ad7b" stroke-width="6.300000000000001" stroke-dasharray="3 3" stroke-linecap="round"/>
+<path d="M237 257.275 q0 -50.400000000000006 63 -50.400000000000006 q63 0 63 50.400000000000006 z" fill="#BFD89A"/>
+<ellipse cx="281.1" cy="228.925" rx="27.72" ry="8.82" fill="#fff" opacity=".35"/></g><g>
+<path d="M243 202.25 q0 37.050000000000004 57 37.050000000000004 q57 0 57 -37.050000000000004 z" fill="#b99bce"/>
+<path d="M239 203.675 h122" stroke="#a186b3" stroke-width="5.699999999999999" stroke-dasharray="3 3" stroke-linecap="round"/>
+<rect x="246" y="185.15" width="108" height="17.099999999999998" rx="8.549999999999999" fill="#FFF4FB"/>
+<path d="M239 185.15 h122" stroke="#a186b3" stroke-width="5.699999999999999" stroke-dasharray="3 3" stroke-linecap="round"/>
+<path d="M243 183.725 q0 -45.6 57 -45.6 q57 0 57 45.6 z" fill="#C9A8E0"/>
+<ellipse cx="282.9" cy="158.075" rx="25.080000000000002" ry="7.98" fill="#fff" opacity=".35"/></g><g>
+<path d="M109 374.75 q0 33.15 51 33.15 q51 0 51 -33.15 z" fill="#e2c47f"/>
+<path d="M105 376.025 h110" stroke="#c5aa6e" stroke-width="5.1" stroke-dasharray="3 3" stroke-linecap="round"/>
+<rect x="112" y="359.45" width="96" height="15.299999999999999" rx="7.6499999999999995" fill="#FFFDF2"/>
+<path d="M105 359.45 h110" stroke="#c5aa6e" stroke-width="5.1" stroke-dasharray="3 3" stroke-linecap="round"/>
+<path d="M109 358.175 q0 -40.800000000000004 51 -40.800000000000004 q51 0 51 40.800000000000004 z" fill="#F6D58A"/>
+<ellipse cx="144.7" cy="335.225" rx="22.44" ry="7.140000000000001" fill="#fff" opacity=".35"/></g><g>
+<path d="M391 374.75 q0 33.15 51 33.15 q51 0 51 -33.15 z" fill="#91c2c8"/>
+<path d="M387 376.025 h110" stroke="#7ea9ae" stroke-width="5.1" stroke-dasharray="3 3" stroke-linecap="round"/>
+<rect x="394" y="359.45" width="96" height="15.299999999999999" rx="7.6499999999999995" fill="#FFFFFF"/>
+<path d="M387 359.45 h110" stroke="#7ea9ae" stroke-width="5.1" stroke-dasharray="3 3" stroke-linecap="round"/>
+<path d="M391 358.175 q0 -40.800000000000004 51 -40.800000000000004 q51 0 51 40.800000000000004 z" fill="#9ED3D9"/>
+<ellipse cx="426.7" cy="335.225" rx="22.44" ry="7.140000000000001" fill="#fff" opacity=".35"/></g></g>
+</svg>
