@@ -86,6 +86,7 @@
     $$('[data-tab]').forEach(a => a.classList.toggle('is-active', a.dataset.tab === view));
     title.textContent = $(`[data-tab="${view}"] span`).textContent;
     shell.classList.remove('menu-open');
+    if (!modal.hidden) closeModal();
     content.innerHTML = '<div class="loading">Loading…</div>';
     try { await VIEWS[view](); } catch (e) { content.innerHTML = `<p class="form-error">${esc(e.message)}</p>`; }
   }
@@ -291,6 +292,8 @@
         <div class="field"><span>Sizes / weights &amp; prices (₹) — leave empty for “Price on request”</span><div data-variants>${variants.map(vRow).join('')}</div><button type="button" class="btn btn-outline btn-sm" data-vadd style="justify-self:start">+ Add size</button></div>
         <div class="field-row"><label class="field"><span>Photo <em>(JPG/PNG/WebP, max 15 MB, resized automatically)</em></span><input type="file" name="image" accept="image/jpeg,image/png,image/webp"></label>
           ${p?.image ? `<div class="field"><span>Current photo</span><img src="${esc(p.image)}" class="thumb lg" alt=""></div>` : ''}</div>
+        <div class="field-row"><label class="field"><span>GST rate <em>(blank = default in Settings)</em></span><select name="gst_rate"><option value="">Default</option>${[0, 5, 12, 18, 28].map(n => `<option value="${n}" ${p && p.gst_rate !== null && Number(p.gst_rate) === n ? 'selected' : ''}>${n}%</option>`).join('')}</select></label>
+          <label class="field"><span>HSN code <em>(optional, printed on GST bills)</em></span><input name="hsn" inputmode="numeric" maxlength="8" value="${esc(p?.hsn || '')}"></label></div>
         <div class="field-row"><label class="field"><span>Badge <em>(optional, e.g. "New")</em></span><input name="badge" value="${esc(p?.badge || '')}"></label>
           <label class="field"><span>Sort order</span><input name="sort" type="number" value="${esc(p?.sort ?? 0)}"></label></div>
         <div class="checks">${[['is_available', 'Available', p ? p.is_available : 1], ['is_bestseller', 'Bestseller (home page)', p?.is_bestseller], ['is_featured', 'Featured cake / dessert', p?.is_featured], ['is_eggless', 'Eggless', p?.is_eggless]]
@@ -481,6 +484,431 @@
     });
   };
 
+  // ======================= Billing (counter / POS) =======================
+  const MODES = [['cash', 'Cash'], ['upi', 'UPI'], ['card', 'Card'], ['split', 'Split']];
+  const MODE_LABEL = { cash: 'Cash', upi: 'UPI', card: 'Card', split: 'Split' };
+  const money = n => '₹' + Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const qtyText = (l) => /^1 kg$/i.test(l.variant) ? `${Number(l.qty) < 1 ? Math.round(l.qty * 1000) + ' g' : (+Number(l.qty).toFixed(3)) + ' kg'}` : `${+Number(l.qty).toFixed(3)} × ${l.variant || 'item'}`;
+  const isKg = label => /^1\s*kg$/i.test(String(label || '').trim());
+  const pos = {
+    branch: Number(localStorage.getItem('vsb_branch')) === 2 ? 2 : 1,
+    lines: [], discount: { type: 'flat', value: '' }, mobile: '', name: '', mode: 'cash', tendered: '', split: { cash: '', upi: '', card: '' },
+    cat: 'All', q: '', catalogue: null, quote: null, last: null
+  };
+  let quoteTimer = 0, quoteSeq = 0;
+  const posItems = () => pos.lines.map(l => ({ productId: l.productId || null, variant: l.variant, qty: l.qty, price: l.price, name: l.name, rate: l.rate }));
+
+  VIEWS.billing = async () => {
+    pos.catalogue = await api(`/api/admin/billing/catalogue?branch=${pos.branch}`);
+    const st = pos.catalogue.settings;
+    if (!st.branches.some(b => b.id === pos.branch)) pos.branch = 1;
+    const cats = ['All', ...new Set(pos.catalogue.products.map(p => p.category))];
+    content.innerHTML = `<div class="pos">
+      <section class="panel pos-left">
+        <div class="pos-head">
+          ${st.branches.length > 1 ? `<div class="seg">${st.branches.map(b => `<button data-branch="${b.id}" class="${b.id === pos.branch ? 'is-active' : ''}">${esc(b.name)}</button>`).join('')}</div>` : `<strong>${esc(st.branches[0].name)}</strong>`}
+          <input type="search" placeholder="Search item… (Enter adds)" value="${esc(pos.q)}" data-pos-q autocomplete="off">
+        </div>
+        <div class="pos-cats">${cats.map(c => `<button data-cat="${esc(c)}" class="${c === pos.cat ? 'is-active' : ''}">${esc(c)}</button>`).join('')}</div>
+        <div class="pos-grid" data-pos-grid></div>
+        <button class="btn btn-outline btn-sm" data-loose>+ Loose item (not in the list)</button>
+      </section>
+      <section class="panel pos-right" data-pos-bill></section>
+    </div><button class="btn btn-primary pos-jump" data-pos-jump hidden></button>`;
+    drawGrid();
+    drawBill();
+    $$('[data-branch]').forEach(b => b.addEventListener('click', () => {
+      if (pos.lines.length && !confirm('Switch branch? The current bill stays, but stock will be taken from the other branch.')) return;
+      pos.branch = Number(b.dataset.branch); localStorage.setItem('vsb_branch', pos.branch); refresh();
+    }));
+    $$('[data-cat]').forEach(b => b.addEventListener('click', () => { pos.cat = b.dataset.cat; $$('[data-cat]').forEach(x => x.classList.toggle('is-active', x === b)); drawGrid(); }));
+    const qi = $('[data-pos-q]');
+    qi.addEventListener('input', () => { pos.q = qi.value; drawGrid(); });
+    qi.addEventListener('keydown', e => {
+      if (e.key !== 'Enter') return;
+      e.preventDefault();
+      const first = $('[data-pid]', $('[data-pos-grid]'));
+      if (first) { pickProduct(Number(first.dataset.pid)); qi.value = ''; pos.q = ''; drawGrid(); }
+    });
+    $('[data-loose]').addEventListener('click', looseItem);
+    $('[data-pos-jump]').addEventListener('click', () => $('[data-pos-bill]').scrollIntoView({ behavior: 'smooth' }));
+    if (matchMedia('(min-width: 900px)').matches) qi.focus();
+  };
+
+  function priceText(p) {
+    if (!p.variants.length) return 'Enter price';
+    if (p.variants.length === 1) return isKg(p.variants[0].label) ? `${inr(p.variants[0].price)} / kg` : `${inr(p.variants[0].price)}${/^(1 piece|each)$/i.test(p.variants[0].label) ? '' : ' · ' + esc(p.variants[0].label)}`;
+    return `from ${inr(Math.min(...p.variants.map(v => v.price)))}`;
+  }
+  function drawGrid() {
+    const q = pos.q.trim().toLowerCase();
+    const list = pos.catalogue.products.filter(p => (pos.cat === 'All' || p.category === pos.cat) && (!q || p.name.toLowerCase().includes(q)));
+    $('[data-pos-grid]').innerHTML = list.length ? list.map(p => {
+      const s = p.stock;
+      const stockTag = s ? `<em class="${s.qty <= 0 ? 'out' : s.qty <= s.low ? 'low' : ''}">${+Number(s.qty).toFixed(3)} left</em>` : '';
+      return `<button class="pos-item" data-pid="${p.id}"><strong>${esc(p.name)}</strong><span>${priceText(p)}</span>${stockTag}</button>`;
+    }).join('') : '<p class="muted">No items match. Use “Loose item” for anything not in the list.</p>';
+    $$('[data-pid]').forEach(b => b.addEventListener('click', () => pickProduct(Number(b.dataset.pid))));
+  }
+
+  function addLine(line) {
+    const same = !line.weighed && pos.lines.find(l => l.productId && l.productId === line.productId && l.variant === line.variant && l.price === line.price);
+    if (same) same.qty = Math.round((same.qty + line.qty) * 1000) / 1000;
+    else pos.lines.push({ key: Math.random().toString(36).slice(2), ...line });
+    drawBill();
+  }
+
+  function pickProduct(id) {
+    const p = pos.catalogue.products.find(x => x.id === id);
+    if (!p) return;
+    if (!p.variants.length) return askPrice(p);
+    if (p.variants.length === 1) return isKg(p.variants[0].label) ? askWeight(p, p.variants[0]) : addLine({ productId: p.id, name: p.name, variant: p.variants[0].label, price: p.variants[0].price, qty: 1, rate: p.rate });
+    openModal(`<h2>${esc(p.name)}</h2><p class="muted">Choose a size</p><div class="pos-choices">${p.variants.map((v, i) => `<button class="btn btn-outline" data-vi="${i}">${esc(v.label)} · ${inr(v.price)}</button>`).join('')}</div>`);
+    $$('[data-vi]').forEach(b => b.addEventListener('click', () => {
+      const v = p.variants[Number(b.dataset.vi)];
+      closeModal();
+      addLine({ productId: p.id, name: p.name, variant: v.label, price: v.price, qty: 1, rate: p.rate });
+    }));
+  }
+
+  function askWeight(p, v) {
+    const quick = [100, 250, 500, 750, 1000, 2000];
+    openModal(`<h2>${esc(p.name)}</h2><p class="muted">${inr(v.price)} per kg. Tap a weight or type the scale reading.</p>
+      <div class="pos-choices">${quick.map(g => `<button class="btn btn-outline" data-g="${g}">${g < 1000 ? g + ' g' : g / 1000 + ' kg'} · ${money(v.price * g / 1000)}</button>`).join('')}</div>
+      <form class="form" data-wform><div class="field-row"><label class="field"><span>Weight in grams</span><input name="g" type="number" min="1" step="1" inputmode="numeric" placeholder="e.g. 350" required></label>
+      <label class="field"><span>Amount</span><input data-wamt readonly value="—"></label></div><button class="btn btn-primary">Add to bill</button></form>`);
+    const add = g => { closeModal(); addLine({ productId: p.id, name: p.name, variant: v.label, price: v.price, qty: Math.round(g) / 1000, weighed: true, rate: p.rate }); };
+    $$('[data-g]').forEach(b => b.addEventListener('click', () => add(Number(b.dataset.g))));
+    const f = $('[data-wform]');
+    f.g.focus();
+    f.g.addEventListener('input', () => { $('[data-wamt]').value = f.g.value > 0 ? money(v.price * f.g.value / 1000) : '—'; });
+    f.addEventListener('submit', e => { e.preventDefault(); if (f.g.value > 0) add(Number(f.g.value)); });
+  }
+
+  function askPrice(p) {
+    openModal(`<h2>${esc(p.name)}</h2><p class="muted">This item has no fixed price in Products. Enter today's price.</p>` + formHTML([
+      { name: 'price', label: 'Price ₹ (each)', type: 'number', attrs: 'required min="0" step="0.01" inputmode="decimal"' },
+      { name: 'qty', label: 'Quantity', type: 'number', value: 1, attrs: 'required min="0.001" step="any"' },
+      { name: 'variant', label: 'Size / note (optional)', value: '' }], 'Add to bill'));
+    bindModalForm(async d => {
+      if (!(Number(d.price) >= 0) || d.price === '') throw new Error('Enter a price.');
+      addLine({ productId: p.id, name: p.name, variant: d.variant.trim(), price: Number(d.price), qty: Number(d.qty) || 1, rate: p.rate, custom: true });
+    });
+  }
+
+  function looseItem() {
+    const st = pos.catalogue.settings;
+    openModal('<h2>Loose item</h2><p class="muted">For anything not in Products. It is not counted in stock.</p>' + formHTML([
+      { name: 'name', label: 'Item name', attrs: 'required maxlength="80"' },
+      { name: 'price', label: 'Price ₹ (each)', type: 'number', attrs: 'required min="0" step="0.01" inputmode="decimal"' },
+      { name: 'qty', label: 'Quantity', type: 'number', value: 1, attrs: 'required min="0.001" step="any"' },
+      ...(st.gst.mode !== 'off' ? [{ name: 'rate', label: 'GST rate', type: 'select', value: st.gst.defaultRate, options: [0, 5, 12, 18, 28].map(n => [n, n + '%']) }] : [])], 'Add to bill'));
+    bindModalForm(async d => {
+      if (!d.name.trim()) throw new Error('Enter the item name.');
+      addLine({ productId: null, name: d.name.trim(), variant: '', price: Number(d.price), qty: Number(d.qty) || 1, rate: Number(d.rate ?? st.gst.defaultRate), custom: true });
+    });
+  }
+
+  function drawBill() {
+    const box = $('[data-pos-bill]');
+    if (!box) return;
+    const st = pos.catalogue.settings;
+    const stockOf = id => (pos.catalogue.products.find(p => p.id === id) || {}).stock;
+    box.innerHTML = `<div class="panel-head"><h2>Bill</h2>${pos.lines.length ? '<button class="link-btn" data-clear>Clear</button>' : ''}</div>
+      ${pos.lines.length ? `<ul class="pos-lines">${pos.lines.map(l => {
+        const s = l.productId && stockOf(l.productId);
+        return `<li data-key="${l.key}">
+          <div class="pl-name"><strong>${esc(l.name)}</strong><span>${l.weighed ? `${inr(l.price)}/kg` : `${esc(l.variant || '')}${l.variant ? ' · ' : ''}${money(l.price)}`}</span>${s && s.qty - l.qty < 0 ? `<em class="warn">Stock shows ${+Number(s.qty).toFixed(3)} left</em>` : ''}</div>
+          <div class="pl-qty">${l.weighed ? `<input type="number" min="1" step="1" value="${Math.round(l.qty * 1000)}" data-grams aria-label="Grams"><small>g</small>`
+            : `<button data-dec aria-label="Less">−</button><input type="number" min="0.001" step="any" value="${l.qty}" data-qty aria-label="Quantity"><button data-inc aria-label="More">+</button>`}</div>
+          <div class="pl-amt">${money(l.price * l.qty)}</div>
+          <button class="icon-del" data-rm aria-label="Remove">✕</button></li>`;
+      }).join('')}</ul>` : '<p class="empty-state pos-empty">Tap items on the left to start a bill.</p>'}
+      <div class="pos-disc"><label>Discount</label><input type="number" min="0" step="any" value="${esc(pos.discount.value)}" data-disc placeholder="0">
+        <div class="seg">${[['flat', '₹'], ['percent', '%']].map(([v, l]) => `<button data-dt="${v}" class="${pos.discount.type === v ? 'is-active' : ''}">${l}</button>`).join('')}</div></div>
+      <div class="pos-totals" data-totals></div>
+      <div class="field-row pos-cust"><label class="field"><span>Customer mobile <em>(optional${st.billing_points ? ', earns points if registered' : ''})</em></span><input type="tel" inputmode="numeric" maxlength="14" value="${esc(pos.mobile)}" data-mobile></label>
+        <label class="field"><span>Customer name <em>(optional)</em></span><input value="${esc(pos.name)}" data-cname maxlength="80"></label></div>
+      <div class="pos-pay"><div class="seg seg-pay">${MODES.map(([v, l]) => `<button data-mode="${v}" class="${pos.mode === v ? 'is-active' : ''}">${l}</button>`).join('')}</div><div data-paybox></div></div>
+      <p class="form-error" data-pos-err hidden></p>
+      <div class="pos-actions"><button class="btn btn-primary" data-save="print" ${pos.lines.length ? '' : 'disabled'}>Save &amp; print</button><button class="btn btn-outline" data-save="" ${pos.lines.length ? '' : 'disabled'}>Save without printing</button></div>
+      ${pos.last ? `<div class="pos-last"><span>Last bill <strong class="mono">${esc(pos.last.bill_no)}</strong> · ${money(pos.last.total)}${pos.last.paid_cash && pos.last.cash_tendered > pos.last.total ? ` · Change <strong>${money(pos.last.cash_tendered - pos.last.total)}</strong>` : ''}</span>
+        <button class="link-btn" data-reprint>Print again</button>${pos.last.mobile ? `<a class="link-btn" target="_blank" rel="noopener" href="${waLink(pos.last, st)}">Send on WhatsApp</a>` : ''}</div>` : ''}`;
+
+    const line = el => pos.lines.find(l => l.key === el.closest('[data-key]').dataset.key);
+    $$('[data-rm]', box).forEach(b => b.addEventListener('click', () => { pos.lines = pos.lines.filter(l => l !== line(b)); drawBill(); }));
+    $$('[data-inc]', box).forEach(b => b.addEventListener('click', () => { const l = line(b); l.qty = Math.floor(l.qty) + 1; drawBill(); }));
+    $$('[data-dec]', box).forEach(b => b.addEventListener('click', () => { const l = line(b); if (l.qty > 1) { l.qty = Math.ceil(l.qty) - 1; drawBill(); } }));
+    $$('[data-qty]', box).forEach(i => i.addEventListener('change', () => { const l = line(i); const v = Number(i.value); if (v > 0) l.qty = Math.round(v * 1000) / 1000; drawBill(); }));
+    $$('[data-grams]', box).forEach(i => i.addEventListener('change', () => { const l = line(i); const v = Number(i.value); if (v > 0) l.qty = Math.round(v) / 1000; drawBill(); }));
+    const clear = $('[data-clear]', box);
+    if (clear) clear.addEventListener('click', () => { if (confirm('Clear this bill?')) resetBill(); });
+    $('[data-disc]', box).addEventListener('input', e => { pos.discount.value = e.target.value; requestQuote(); });
+    $$('[data-dt]', box).forEach(b => b.addEventListener('click', () => { pos.discount.type = b.dataset.dt; drawBill(); }));
+    $('[data-mobile]', box).addEventListener('input', e => { pos.mobile = e.target.value; });
+    $('[data-cname]', box).addEventListener('input', e => { pos.name = e.target.value; });
+    $$('[data-mode]', box).forEach(b => b.addEventListener('click', () => { pos.mode = b.dataset.mode; $$('[data-mode]', box).forEach(x => x.classList.toggle('is-active', x === b)); drawPay(); }));
+    $$('[data-save]', box).forEach(b => b.addEventListener('click', () => saveBill(!!b.dataset.save)));
+    const rp = $('[data-reprint]', box);
+    if (rp) rp.addEventListener('click', () => printReceipt(pos.last, st));
+    drawPay();
+    requestQuote();
+    const jump = $('[data-pos-jump]');
+    if (jump) { const n = pos.lines.length; jump.hidden = !n; jump.textContent = `View bill · ${n} item${n === 1 ? '' : 's'} · ${money(pos.lines.reduce((a, l) => a + l.price * l.qty, 0))}`; }
+  }
+
+  function drawPay() {
+    const box = $('[data-paybox]');
+    if (!box) return;
+    const total = pos.quote ? pos.quote.total : 0;
+    if (pos.mode === 'cash') {
+      box.innerHTML = `<div class="field-row"><label class="field"><span>Cash received ₹</span><input type="number" min="0" step="any" inputmode="decimal" value="${esc(pos.tendered)}" data-tendered></label>
+        <div class="field"><span>Change to return</span><output class="pos-change" data-change>—</output></div></div>`;
+      const upd = () => { const t = Number(pos.tendered); $('[data-change]', box).textContent = t > 0 ? (t >= total ? money(t - total) : `Short by ${money(total - t)}`) : '—'; };
+      $('[data-tendered]', box).addEventListener('input', e => { pos.tendered = e.target.value; upd(); });
+      upd();
+    } else if (pos.mode === 'split') {
+      box.innerHTML = `<div class="field-row three">${['cash', 'upi', 'card'].map(k => `<label class="field"><span>${MODE_LABEL[k]} ₹</span><input type="number" min="0" step="any" inputmode="decimal" value="${esc(pos.split[k])}" data-split="${k}"></label>`).join('')}</div><p class="tiny muted" data-split-left></p>`;
+      const upd = () => { const s = ['cash', 'upi', 'card'].reduce((a, k) => a + (Number(pos.split[k]) || 0), 0); const left = Math.round((total - s) * 100) / 100; $('[data-split-left]', box).textContent = left ? (left > 0 ? `${money(left)} still to split` : `${money(-left)} too much`) : 'Split matches the bill ✓'; };
+      $$('[data-split]', box).forEach(i => i.addEventListener('input', () => { pos.split[i.dataset.split] = i.value; upd(); }));
+      upd();
+    } else box.innerHTML = `<p class="tiny muted">Take ${money(total)} by ${MODE_LABEL[pos.mode]}, then save.</p>`;
+  }
+
+  function requestQuote() {
+    clearTimeout(quoteTimer);
+    const box = $('[data-totals]');
+    if (!pos.lines.length) { pos.quote = null; if (box) box.innerHTML = ''; return; }
+    quoteTimer = setTimeout(async () => {
+      const seq = ++quoteSeq;
+      try {
+        const q = await api('/api/admin/billing/quote', { method: 'POST', body: { items: posItems(), discount: pos.discount } });
+        if (seq !== quoteSeq) return;
+        pos.quote = q;
+        const b = $('[data-totals]'); if (!b) return;
+        const row = (l, v, cls = '') => `<div class="${cls}"><span>${l}</span><span>${v}</span></div>`;
+        b.innerHTML = (q.errors.length ? `<p class="form-error">${esc(q.errors[0])}</p>` : '') +
+          row('Items', money(q.gross)) + (q.discount ? row('Discount', '−' + money(q.discount), 'disc') : '') +
+          (q.gstMode !== 'off' ? row(q.gstMode === 'inclusive' ? 'Taxable value' : 'Before GST', money(q.taxable), 'muted') + row('CGST', money(q.cgst), 'muted') + row('SGST', money(q.sgst), 'muted') : '') +
+          (q.roundOff ? row('Round off', (q.roundOff > 0 ? '+' : '') + money(q.roundOff), 'muted') : '') + row('Total', money(q.total), 'grand');
+        drawPay();
+      } catch (e) { fail(e); }
+    }, 150);
+  }
+
+  function resetBill() {
+    Object.assign(pos, { lines: [], discount: { type: 'flat', value: '' }, mobile: '', name: '', mode: 'cash', tendered: '', split: { cash: '', upi: '', card: '' }, quote: null });
+    drawBill();
+  }
+
+  let saving = false;
+  async function saveBill(print) {
+    if (saving) return;
+    const err = $('[data-pos-err]'); err.hidden = true;
+    if (pos.mode === 'cash' && pos.tendered !== '' && pos.quote && Number(pos.tendered) < pos.quote.total) { err.textContent = 'Cash received is less than the bill total.'; err.hidden = false; return; }
+    saving = true;
+    $$('[data-save]').forEach(b => { b.disabled = true; });
+    try {
+      const r = await api('/api/admin/billing/bills', { method: 'POST', body: {
+        branch: pos.branch, items: posItems(), discount: pos.discount, mobile: pos.mobile, customer_name: pos.name,
+        payment_mode: pos.mode, cash_tendered: pos.tendered, payments: pos.split } });
+      pos.last = r.bill;
+      const st = pos.catalogue.settings;
+      if (print) printReceipt(r.bill, st);
+      toast(`Bill ${r.bill.bill_no} saved: ${money(r.bill.total)}`);
+      resetBill();
+      // Refresh stock numbers on the item buttons.
+      api(`/api/admin/billing/catalogue?branch=${pos.branch}`).then(c => { pos.catalogue = c; if (current === 'billing') { drawGrid(); } }).catch(() => {});
+    } catch (e) { err.textContent = e.message; err.hidden = false; $$('[data-save]').forEach(b => { b.disabled = false; }); }
+    saving = false;
+  }
+
+  // ---------- Receipts ----------
+  function branchInfo(st, id) { return st.branches.find(b => b.id === id) || { name: `Branch ${id}`, address: '' }; }
+  function receiptHTML(b, st) {
+    const br = branchInfo(st, b.branch);
+    const gst = b.gst_mode !== 'off';
+    const t = new Date(b.created_at.replace(' ', 'T') + 'Z');
+    const rates = {};
+    b.items.forEach(l => { const g = rates[l.rate] = rates[l.rate] || { taxable: 0, cgst: 0, sgst: 0 }; g.taxable += l.taxable; g.cgst += l.cgst; g.sgst += l.sgst; });
+    const row = (a, v, cls = '') => `<tr class="${cls}"><td>${a}</td><td class="r">${v}</td></tr>`;
+    return `<div class="rcpt">
+      ${b.status === 'void' ? '<p class="c rv">*** CANCELLED ***</p>' : ''}
+      <p class="c rb">${esc(st.business_name)}</p>
+      <p class="c">${esc(br.address || br.name)}</p>
+      ${st.phone ? `<p class="c">Ph: ${esc(st.phone)}</p>` : ''}
+      ${gst && st.gstin ? `<p class="c">GSTIN: ${esc(st.gstin)}</p>` : ''}${st.fssai ? `<p class="c">FSSAI: ${esc(st.fssai)}</p>` : ''}
+      <p class="c rb">${gst && st.gstin ? 'TAX INVOICE' : 'BILL'}</p>
+      <table><tr><td>Bill: ${esc(b.bill_no)}</td><td class="r">${t.toLocaleDateString('en-IN')}</td></tr><tr><td>${esc(br.name)}</td><td class="r">${t.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}</td></tr>
+      ${b.customer_name || b.mobile ? `<tr><td colspan="2">Customer: ${esc(b.customer_name)} ${esc(b.mobile)}</td></tr>` : ''}</table>
+      <hr><table class="ri"><tr class="rh"><td>Item</td><td class="r">Qty</td><td class="r">Amt</td></tr>
+      ${b.items.map(l => `<tr><td colspan="3">${esc(l.name)}${l.variant && !isKg(l.variant) ? ` (${esc(l.variant)})` : ''}${gst && l.hsn ? ` <small>HSN ${esc(l.hsn)}</small>` : ''}</td></tr>
+        <tr><td class="rs">${isKg(l.variant) ? `@ ${money(l.price)}/kg` : `@ ${money(l.price)}`}${gst ? ` · GST ${l.rate}%` : ''}</td><td class="r">${isKg(l.variant) ? qtyText(l) : +Number(l.qty).toFixed(3)}</td><td class="r">${money(l.amount)}</td></tr>`).join('')}</table>
+      <hr><table>${row('Items total', money(b.gross))}${b.discount ? row('Discount', '−' + money(b.discount)) : ''}
+      ${gst ? Object.entries(rates).map(([r, g]) => row(`Taxable @${r}%`, money(g.taxable)) + (Number(r) ? row(`CGST ${Number(r) / 2}%`, money(g.cgst)) + row(`SGST ${Number(r) / 2}%`, money(g.sgst)) : '')).join('') : ''}
+      ${b.round_off ? row('Round off', money(b.round_off)) : ''}${row('TOTAL', money(b.total), 'rt')}</table>
+      <hr><table>${b.payment_mode === 'split' ? ['cash', 'upi', 'card'].filter(k => b['paid_' + k]).map(k => row(MODE_LABEL[k], money(b['paid_' + k]))).join('') : row(`Paid by ${MODE_LABEL[b.payment_mode]}`, money(b.total))}
+      ${b.cash_tendered > (b.payment_mode === 'split' ? b.paid_cash : b.total) ? row('Cash received', money(b.cash_tendered)) + row('Change', money(b.cash_tendered - (b.payment_mode === 'split' ? b.paid_cash : b.total))) : ''}
+      ${gst && b.gst_mode === 'inclusive' ? '<tr><td colspan="2" class="rs">Prices include GST</td></tr>' : ''}
+      ${b.points_awarded ? `<tr><td colspan="2" class="rs">Loyalty points earned: ${b.points_awarded}</td></tr>` : ''}</table>
+      ${st.receipt_footer ? `<p class="c rf">${esc(st.receipt_footer)}</p>` : ''}</div>`;
+  }
+  function printHTML(html, width) {
+    const area = $('[data-print-area]');
+    area.innerHTML = `<style>@page { size: ${width ? width + 'mm auto' : 'A4'}; margin: ${width ? '0' : '12mm'}; }</style>` + html;
+    area.style.setProperty('--rw', width ? `${width - 6}mm` : '100%');
+    document.body.classList.add('printing');
+    setTimeout(() => { window.print(); document.body.classList.remove('printing'); }, 50);
+  }
+  const printReceipt = (b, st) => printHTML(receiptHTML(b, st), st.receipt_width);
+  function waLink(b, st) {
+    const lines = [`*${st.business_name}*`, `Bill ${b.bill_no} · ${new Date(b.created_at.replace(' ', 'T') + 'Z').toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}`, '',
+      ...b.items.map(l => `${l.name}${l.variant && !isKg(l.variant) ? ` (${l.variant})` : ''} — ${isKg(l.variant) ? qtyText(l) : '× ' + (+Number(l.qty).toFixed(3))} — ${money(l.amount)}`), '',
+      ...(b.discount ? [`Discount: −${money(b.discount)}`] : []),
+      ...(b.gst_mode !== 'off' ? [`GST (CGST ${money(b.cgst)} + SGST ${money(b.sgst)})${b.gst_mode === 'inclusive' ? ' included' : ''}`] : []),
+      `*Total: ${money(b.total)}* (${MODE_LABEL[b.payment_mode]})`,
+      ...(b.points_awarded ? [`You earned ${b.points_awarded} loyalty points.`] : []), '', st.receipt_footer || 'Thank you!'];
+    return `https://wa.me/91${encodeURIComponent(b.mobile)}?text=${encodeURIComponent(lines.join('\n'))}`;
+  }
+
+  // ======================= Bills & day end =======================
+  const istToday = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
+  const billFilter = { from: '', to: '', branch: 0, q: '' };
+  VIEWS.bills = async () => {
+    if (!billFilter.from) billFilter.from = billFilter.to = istToday();
+    const d = await api(`/api/admin/billing/bills?from=${billFilter.from}&to=${billFilter.to}&branch=${billFilter.branch}&q=${encodeURIComponent(billFilter.q)}`);
+    const st = d.settings, s = d.summary;
+    const gstOn = st.gst.mode !== 'off' || s.cgst > 0;
+    const range = d.from === d.to ? new Date(d.from + 'T00:00:00').toLocaleDateString('en-IN', { dateStyle: 'medium' }) : `${new Date(d.from + 'T00:00:00').toLocaleDateString('en-IN', { dateStyle: 'medium' })} – ${new Date(d.to + 'T00:00:00').toLocaleDateString('en-IN', { dateStyle: 'medium' })}`;
+    content.innerHTML = `<div class="toolbar bills-filter">
+        <div class="seg">${[['today', 'Today'], ['yesterday', 'Yesterday'], ['month', 'This month'], ['lastmonth', 'Last month']].map(([v, l]) => `<button data-qr="${v}">${l}</button>`).join('')}</div>
+        <label>From <input type="date" value="${d.from}" data-from></label><label>To <input type="date" value="${d.to}" data-to></label>
+        ${st.branches.length > 1 ? `<select data-bbranch><option value="0">Both branches</option>${st.branches.map(b => `<option value="${b.id}" ${billFilter.branch === b.id ? 'selected' : ''}>${esc(b.name)}</option>`).join('')}</select>` : ''}
+        <input type="search" placeholder="Bill no., mobile, name" value="${esc(billFilter.q)}" data-bq>
+      </div>
+      <div class="kpis">
+        <div class="kpi"><span>Sales</span><strong>${inr(Math.round(s.total))}</strong><em>${s.bills} bill${s.bills === 1 ? '' : 's'}${s.voided ? ` · ${s.voided} cancelled` : ''}</em></div>
+        <div class="kpi"><span>Cash</span><strong>${inr(Math.round(s.cash))}</strong><em>Should be in the drawer</em></div>
+        <div class="kpi"><span>UPI</span><strong>${inr(Math.round(s.upi))}</strong></div>
+        <div class="kpi"><span>Card</span><strong>${inr(Math.round(s.card))}</strong></div>
+        <div class="kpi"><span>Discounts</span><strong>${inr(Math.round(s.discount))}</strong></div>
+        <div class="kpi"><span>GST collected</span><strong>${inr(Math.round(s.cgst + s.sgst))}</strong><em>CGST ${money(s.cgst)} · SGST ${money(s.sgst)}</em></div>
+      </div>
+      <div class="toolbar"><span class="muted">${esc(range)} · ${billFilter.branch ? esc(branchInfo(st, billFilter.branch).name) : 'All branches'}</span>
+        <div class="btn-row"><button class="btn btn-primary btn-sm" data-dayend>Print day-end report</button><button class="btn btn-outline btn-sm" data-csv-bills>Bills CSV</button><button class="btn btn-outline btn-sm" data-csv-items>Item-wise CSV</button>${gstOn ? '<button class="btn btn-outline btn-sm" data-csv-gst>GST summary CSV</button>' : ''}</div></div>
+      <div class="admin-grid">
+        <section class="panel scroll-x"><h2>Bills</h2>${d.bills.length ? `<table class="list-table"><thead><tr><th>Bill</th><th>Time</th><th>Customer</th><th>Paid by</th><th style="text-align:right">Total</th><th></th></tr></thead><tbody>
+          ${d.bills.map(b => `<tr class="${b.status === 'void' ? 'is-void' : ''}"><td class="mono">${esc(b.bill_no)}${b.status === 'void' ? ' <span class="status-pill s-cancelled">Cancelled</span>' : ''}</td>
+            <td>${dt(b.created_at)}</td><td>${esc(b.customer_name || '')}${b.mobile ? `<br><span class="muted tiny-cell">${esc(b.mobile)}</span>` : ''}</td><td>${MODE_LABEL[b.payment_mode]}</td>
+            <td style="text-align:right">${money(b.total)}</td><td class="actions"><button class="btn btn-outline btn-sm" data-view="${b.id}">View</button></td></tr>`).join('')}</tbody></table>` : '<p class="muted">No bills in this period.</p>'}</section>
+        <div class="stack">
+          ${gstOn ? `<section class="panel"><h2>GST summary</h2><table class="list-table"><thead><tr><th>Rate</th><th style="text-align:right">Taxable</th><th style="text-align:right">CGST</th><th style="text-align:right">SGST</th></tr></thead><tbody>
+            ${d.gst.map(g => `<tr><td>${g.rate}%</td><td style="text-align:right">${money(g.taxable)}</td><td style="text-align:right">${money(g.cgst)}</td><td style="text-align:right">${money(g.sgst)}</td></tr>`).join('') || '<tr><td colspan="4" class="muted">No sales.</td></tr>'}</tbody></table></section>` : ''}
+          <section class="panel"><h2>Items sold</h2><table class="list-table"><tbody>${d.items.map(i => `<tr><td>${esc(i.name)}${i.variant && !isKg(i.variant) ? ` <span class="muted">(${esc(i.variant)})</span>` : ''}</td><td>${isKg(i.variant) ? qtyText(i) : +i.qty.toFixed(3)}</td><td style="text-align:right">${money(i.total)}</td></tr>`).join('') || '<tr><td class="muted">No sales.</td></tr>'}</tbody></table></section>
+        </div>
+      </div>`;
+    const go = () => refresh();
+    $$('[data-qr]').forEach(b => b.addEventListener('click', () => {
+      const t = istToday(), [y, m] = t.split('-').map(Number);
+      const ymd = (yy, mm, dd) => `${yy}-${String(mm).padStart(2, '0')}-${String(dd).padStart(2, '0')}`;
+      const last = (yy, mm) => new Date(yy, mm, 0).getDate();
+      if (b.dataset.qr === 'today') billFilter.from = billFilter.to = t;
+      if (b.dataset.qr === 'yesterday') { const x = new Date(t + 'T12:00:00'); x.setDate(x.getDate() - 1); billFilter.from = billFilter.to = ymd(x.getFullYear(), x.getMonth() + 1, x.getDate()); }
+      if (b.dataset.qr === 'month') { billFilter.from = ymd(y, m, 1); billFilter.to = t; }
+      if (b.dataset.qr === 'lastmonth') { const ly = m === 1 ? y - 1 : y, lm = m === 1 ? 12 : m - 1; billFilter.from = ymd(ly, lm, 1); billFilter.to = ymd(ly, lm, last(ly, lm)); }
+      go();
+    }));
+    $('[data-from]').addEventListener('change', e => { billFilter.from = e.target.value; if (billFilter.to < billFilter.from) billFilter.to = billFilter.from; go(); });
+    $('[data-to]').addEventListener('change', e => { billFilter.to = e.target.value; if (billFilter.to < billFilter.from) billFilter.from = billFilter.to; go(); });
+    const bb = $('[data-bbranch]'); if (bb) bb.addEventListener('change', () => { billFilter.branch = Number(bb.value); go(); });
+    let t; $('[data-bq]').addEventListener('input', e => { clearTimeout(t); t = setTimeout(() => { billFilter.q = e.target.value; refresh().then(() => { const i = $('[data-bq]'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }); }, 350); });
+    $$('[data-view]').forEach(b => b.addEventListener('click', () => viewBill(d.bills.find(x => x.id === Number(b.dataset.view)), st)));
+    const csv = (name, head, rows) => { const q = v => /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : v; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([[head, ...rows].map(r => r.map(q).join(',')).join('\n')], { type: 'text/csv' })); a.download = `${name}-${d.from}_to_${d.to}.csv`; a.click(); };
+    $('[data-csv-bills]').addEventListener('click', () => csv('vsb-bills', ['Bill no', 'Date', 'Branch', 'Customer', 'Mobile', 'Items total', 'Discount', 'Taxable', 'CGST', 'SGST', 'Round off', 'Total', 'Cash', 'UPI', 'Card', 'Status'],
+      d.bills.slice().reverse().map(b => [b.bill_no, b.bill_date, branchInfo(st, b.branch).name, b.customer_name, b.mobile, b.gross, b.discount, b.taxable, b.cgst, b.sgst, b.round_off, b.total, b.paid_cash, b.paid_upi, b.paid_card, b.status === 'void' ? 'Cancelled' : 'Paid'])));
+    $('[data-csv-items]').addEventListener('click', () => csv('vsb-items-sold', ['Item', 'Size', 'Quantity', 'Amount'], d.items.map(i => [i.name, i.variant, i.qty, i.total])));
+    const cg = $('[data-csv-gst]'); if (cg) cg.addEventListener('click', () => csv('vsb-gst-summary', ['GST rate %', 'Taxable value', 'CGST', 'SGST', 'Total'], d.gst.map(g => [g.rate, g.taxable, g.cgst, g.sgst, g.total])));
+    $('[data-dayend]').addEventListener('click', () => printHTML(dayEndHTML(d, range), st.receipt_width));
+  };
+
+  function dayEndHTML(d, range) {
+    const st = d.settings, s = d.summary;
+    const row = (a, v, cls = '') => `<tr class="${cls}"><td>${a}</td><td class="r">${v}</td></tr>`;
+    return `<div class="rcpt"><p class="c rb">${esc(st.business_name)}</p><p class="c rb">DAY-END REPORT</p><p class="c">${esc(range)}</p>
+      <p class="c">${d.branch ? esc(branchInfo(st, d.branch).name) : 'All branches'}</p><p class="c">Printed ${new Date().toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}</p><hr>
+      <table>${row('Bills', s.bills)}${s.voided ? row('Cancelled bills', s.voided) : ''}${row('Items total', money(s.gross))}${row('Discounts', '−' + money(s.discount))}
+      ${s.cgst || s.sgst ? row('Taxable value', money(s.taxable)) + row('CGST', money(s.cgst)) + row('SGST', money(s.sgst)) : ''}${row('Round off', money(s.roundOff))}${row('NET SALES', money(s.total), 'rt')}</table><hr>
+      <table>${row('Cash', money(s.cash))}${row('UPI', money(s.upi))}${row('Card', money(s.card))}</table>
+      ${d.gst.length && (s.cgst || s.sgst) ? `<hr><p class="rb">GST by rate</p><table>${d.gst.map(g => row(`${g.rate}% on ${money(g.taxable)}`, money(g.cgst + g.sgst))).join('')}</table>` : ''}
+      <hr><p class="rb">Items sold</p><table class="ri">${d.items.map(i => `<tr><td>${esc(i.name)}${i.variant && !isKg(i.variant) ? ` (${esc(i.variant)})` : ''}</td><td class="r">${isKg(i.variant) ? qtyText(i) : +i.qty.toFixed(3)}</td><td class="r">${money(i.total)}</td></tr>`).join('')}</table>
+      <hr><p>Cash counted: ____________</p><p>Signature: ____________</p></div>`;
+  }
+
+  function viewBill(b, st) {
+    openModal(`<h2>Bill ${esc(b.bill_no)}</h2>${b.status === 'void' ? `<p class="form-error">Cancelled: ${esc(b.void_reason)}</p>` : ''}
+      <div class="rcpt-preview">${receiptHTML(b, st)}</div>
+      <div class="btn-row"><button class="btn btn-primary btn-sm" data-pr>Print</button>${b.mobile ? `<a class="btn btn-outline btn-sm" target="_blank" rel="noopener" href="${waLink(b, st)}">Send on WhatsApp</a>` : ''}
+      ${b.status !== 'void' ? '<button class="btn btn-outline btn-sm danger" data-void>Cancel this bill</button>' : ''}</div>`);
+    $('[data-pr]').addEventListener('click', () => printReceipt(b, st));
+    const v = $('[data-void]');
+    if (v) v.addEventListener('click', async () => {
+      const reason = prompt('Why is this bill being cancelled? (kept on record)');
+      if (!reason || !reason.trim()) return;
+      try { await api(`/api/admin/billing/bills/${b.id}/void`, { method: 'POST', body: { reason } }); closeModal(); toast('Bill cancelled. Stock and points were reversed.'); refresh(); } catch (e) { fail(e); }
+    });
+  }
+
+  // ======================= Stock =======================
+  const stockView = { branch: Number(localStorage.getItem('vsb_branch')) === 2 ? 2 : 1, q: '', only: false };
+  const fmtQ = (q) => q === null ? '—' : +Number(q).toFixed(3);
+  VIEWS.stock = async () => {
+    const [list, cat] = await Promise.all([api(`/api/admin/billing/stock?branch=${stockView.branch}`), api(`/api/admin/billing/catalogue?branch=${stockView.branch}`)]);
+    const st = cat.settings;
+    const low = list.filter(p => p.tracked && p.qty <= p.low);
+    content.innerHTML = `<div class="toolbar">
+        ${st.branches.length > 1 ? `<div class="seg">${st.branches.map(b => `<button data-sb="${b.id}" class="${b.id === stockView.branch ? 'is-active' : ''}">${esc(b.name)}</button>`).join('')}</div>` : ''}
+        <input type="search" placeholder="Search products" value="${esc(stockView.q)}" data-sq>
+        <label class="toggle"><input type="checkbox" data-only ${stockView.only ? 'checked' : ''}> <span>Only items I track</span></label></div>
+      <p class="muted">Turn on tracking for the items you want to count. Each bill takes sold items out of this branch's stock automatically; cancelling a bill puts them back. Stock is counted in each product's first size (for example kg or pieces).</p>
+      ${low.length ? `<div class="admin-alert"><strong>${low.length} item${low.length === 1 ? ' is' : 's are'} low or out of stock:</strong> ${low.map(p => `${esc(p.name)} (${fmtQ(p.qty)})`).join(', ')}</div>` : ''}
+      <div class="panel scroll-x"><table class="list-table admin-table"><thead><tr><th>Product</th><th>Unit</th><th>In stock</th><th>Alert below</th><th>Sold (7 days)</th><th></th></tr></thead><tbody>
+      ${list.map(p => `<tr data-srow="${esc(p.name.toLowerCase())} ${esc(p.category.toLowerCase())}" data-tracked="${p.tracked ? 1 : 0}">
+        <td><strong>${esc(p.name)}</strong><br><span class="muted tiny-cell">${esc(p.category)}${p.available ? '' : ' · hidden from billing'}</span></td>
+        <td>${esc(p.unit)}</td>
+        <td>${p.tracked ? `<strong class="${p.qty <= 0 ? 'stock-out' : p.qty <= p.low ? 'stock-low' : ''}">${fmtQ(p.qty)}</strong>` : '<span class="muted">Not tracked</span>'}</td>
+        <td>${p.tracked ? fmtQ(p.low) : ''}</td><td>${p.sold7 || ''}</td>
+        <td class="actions">${p.tracked ? `<button class="btn btn-outline btn-sm" data-sa="add" data-id="${p.id}">+ Add</button><button class="btn btn-outline btn-sm" data-sa="remove" data-id="${p.id}">− Wastage</button><button class="btn btn-outline btn-sm" data-sa="set" data-id="${p.id}">Count</button><button class="btn btn-outline btn-sm" data-sh="${p.id}">History</button>`
+          : `<button class="btn btn-outline btn-sm" data-sa="track" data-id="${p.id}">Track stock</button>`}</td></tr>`).join('')}
+      </tbody></table></div>`;
+    const filter = () => { const q = stockView.q.toLowerCase(); $$('[data-srow]').forEach(r => { r.hidden = !r.dataset.srow.includes(q) || (stockView.only && r.dataset.tracked !== '1'); }); };
+    filter();
+    $('[data-sq]').addEventListener('input', e => { stockView.q = e.target.value; filter(); });
+    $('[data-only]').addEventListener('change', e => { stockView.only = e.target.checked; filter(); });
+    $$('[data-sb]').forEach(b => b.addEventListener('click', () => { stockView.branch = Number(b.dataset.sb); refresh(); }));
+    $$('[data-sa]').forEach(b => b.addEventListener('click', () => {
+      const p = list.find(x => x.id === Number(b.dataset.id));
+      const a = b.dataset.sa;
+      const titles = { add: `Add stock: ${p.name}`, remove: `Wastage / remove: ${p.name}`, set: `Count stock: ${p.name}`, track: `Track stock: ${p.name}` };
+      const qtyLabel = { add: `Quantity received or baked (${p.unit})`, remove: `Quantity to remove (${p.unit})`, set: `Quantity counted now (${p.unit})`, track: `Opening stock (${p.unit})` }[a];
+      openModal(`<h2>${esc(titles[a])}</h2>${p.tracked ? `<p class="muted">Now in stock: <strong>${fmtQ(p.qty)}</strong></p>` : ''}` + formHTML([
+        { name: 'qty', label: qtyLabel, type: 'number', value: a === 'set' ? fmtQ(p.qty) : '', attrs: 'required min="0" step="any" inputmode="decimal"' },
+        ...(a === 'track' || a === 'set' ? [{ name: 'low', label: `Warn me when stock is at or below (${p.unit})`, type: 'number', value: p.low ?? 0, attrs: 'min="0" step="any"' }] : []),
+        ...(a !== 'track' ? [{ name: 'note', label: 'Note (optional)', value: '' }] : []),
+        ...(a === 'set' ? [{ type: 'html', html: '<button type="button" class="link-btn danger" data-untrack>Stop tracking this item</button>' }] : [])], 'Save'));
+      bindModalForm(async d => { await api(`/api/admin/billing/stock/${p.id}`, { method: 'POST', body: { ...d, action: a, branch: stockView.branch } }); toast('Stock updated'); refresh(); });
+      const ut = $('[data-untrack]');
+      if (ut) ut.addEventListener('click', () => confirmDo(`Stop tracking stock for ${p.name} at this branch?`, async () => { await api(`/api/admin/billing/stock/${p.id}`, { method: 'POST', body: { action: 'untrack', branch: stockView.branch } }); closeModal(); toast('Tracking stopped'); refresh(); }));
+    }));
+    $$('[data-sh]').forEach(b => b.addEventListener('click', async () => {
+      const p = list.find(x => x.id === Number(b.dataset.sh));
+      try {
+        const h = await api(`/api/admin/billing/stock/${p.id}/history?branch=${stockView.branch}`);
+        openModal(`<h2>${esc(p.name)}</h2><p class="muted">Last 100 stock changes at ${esc(branchInfo(st, stockView.branch).name)} (${esc(p.unit)})</p>
+          <table class="list-table"><thead><tr><th>When</th><th>Change</th><th>Balance</th><th>Reason</th></tr></thead><tbody>${h.map(m => `<tr><td>${dt(m.created_at)}</td><td>${m.delta > 0 ? '+' : ''}${fmtQ(m.delta)}</td><td>${fmtQ(m.balance)}</td><td>${esc(m.reason)}${m.by_name ? `<br><span class="muted tiny-cell">${esc(m.by_name)}</span>` : ''}</td></tr>`).join('') || '<tr><td colspan="4" class="muted">No changes yet.</td></tr>'}</tbody></table>`);
+      } catch (e) { fail(e); }
+    }));
+  };
+
   // ======================= Settings =======================
   VIEWS.settings = async () => {
     const s = await api('/api/admin/settings');
@@ -509,6 +937,15 @@
       <section class="panel"><h2>Student Pass</h2>
         <div class="field-row three">${f('student_discount_percent', 'Student discount %', '', 'number')}${f('student_validity_months', 'Membership validity (months)', '', 'number')}${f('student_referral_points', 'Student referral points', '', 'number')}</div>
       </section>
+      <section class="panel"><h2>Billing &amp; GST</h2><p class="muted">Used by the counter billing screen and printed on bills. Check GST rates and HSN codes with your accountant.</p>
+        <div class="field-row three">${f('branch_1_name', 'Branch 1 name')}${f('branch_2_name', 'Branch 2 name', '(shown when Branch 2 address is filled in)')}${f('bill_prefix', 'Bill number prefix', '(up to 6 letters)')}</div>
+        <label class="toggle"><input type="checkbox" name="gst_enabled" ${s.gst_enabled === '1' ? 'checked' : ''}> <span>Show GST on bills (CGST + SGST)</span></label>
+        <label class="toggle"><input type="checkbox" name="prices_include_gst" ${s.prices_include_gst !== '0' ? 'checked' : ''}> <span>Product prices already include GST (untick to add GST on top)</span></label>
+        <div class="field-row three">${f('gstin', 'GSTIN', '(15 characters)')}${f('fssai', 'FSSAI licence no.', '(optional)')}<label class="field"><span>Default GST rate</span><select name="default_gst_rate">${[0, 5, 12, 18, 28].map(n => `<option value="${n}" ${Number(s.default_gst_rate) === n ? 'selected' : ''}>${n}%</option>`).join('')}</select></label></div>
+        <div class="field-row three"><label class="field"><span>Receipt paper width</span><select name="receipt_width">${[['80', '80 mm (3 inch)'], ['58', '58 mm (2 inch)']].map(([v, l]) => `<option value="${v}" ${s.receipt_width === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>${f('receipt_footer', 'Message at the bottom of bills')}</div>
+        <label class="toggle"><input type="checkbox" name="billing_points" ${s.billing_points === '1' ? 'checked' : ''}> <span>Give loyalty points on counter bills when the customer's mobile matches a registered account</span></label>
+        <div><button type="button" class="btn btn-outline btn-sm" data-gst-cat>Set GST rate for a whole category</button></div>
+      </section>
       <section class="panel"><h2>Customer testimonials</h2><p class="muted">Add genuine reviews from your customers (with their permission). The home page shows a feedback invitation until you add some.</p>
         <div data-testis>${testimonials.map(t => testiRow(t)).join('')}</div>
         <button type="button" class="btn btn-outline btn-sm" data-add-testi>+ Add testimonial</button></section>
@@ -527,6 +964,14 @@
       for (const el of form.elements) if (el.name) d[el.name] = el.type === 'checkbox' ? (el.checked ? '1' : '0') : el.value;
       d.testimonials = JSON.stringify($$('.testi-row', box).map(r => ({ name: $('[data-tn]', r).value, text: $('[data-tt]', r).value, rating: $('[data-tr]', r).value })));
       try { await api('/api/admin/settings', { method: 'PUT', body: d }); toast('Settings saved'); refresh(); } catch (ex) { fail(ex); }
+    });
+    $('[data-gst-cat]').addEventListener('click', async () => {
+      const cs = await api('/api/admin/categories');
+      openModal('<h2>GST rate for a category</h2><p class="muted">Sets the rate (and HSN code, if given) on every product in the category. You can still change single products in Products.</p>' + formHTML([
+        { name: 'category_id', label: 'Category', type: 'select', options: cs.map(c => [c.id, `${c.name} (${c.products})`]) },
+        { name: 'rate', label: 'GST rate', type: 'select', options: [['', 'Default rate'], ...[0, 5, 12, 18, 28].map(n => [n, n + '%'])] },
+        { name: 'hsn', label: 'HSN code (optional)', attrs: 'inputmode="numeric" maxlength="8"' }], 'Apply'));
+      bindModalForm(async d => { const r = await api('/api/admin/billing/gst-by-category', { method: 'POST', body: d }); toast(`Updated ${r.updated} product${r.updated === 1 ? '' : 's'}`); });
     });
     $('[data-add-admin]').addEventListener('click', () => {
       openModal('<h2>Give admin access</h2><p class="muted">The person must first create a customer account on the website.</p>' + formHTML([{ name: 'mobile', label: 'Their mobile number', type: 'tel', attrs: 'required' }], 'Make admin'));

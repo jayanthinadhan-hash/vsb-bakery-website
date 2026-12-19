@@ -24,6 +24,9 @@ r.post('/push/test', async (req, res) => {
   res.json({ ok: true, ...r2 });
 });
 
+// Counter billing, bills, GST and stock
+r.use('/billing', require('./billing'));
+
 const str = (v, max = 200) => String(v ?? '').trim().slice(0, max);
 const int = (v, d = 0) => { const n = Math.floor(Number(v)); return Number.isFinite(n) ? n : d; };
 const bool = v => (v === true || v === 1 || v === '1' || v === 'true' || v === 'on') ? 1 : 0;
@@ -98,6 +101,7 @@ r.get('/products', (_req, res) => {
   res.json(all(`SELECT p.*, c.name AS category FROM products p LEFT JOIN categories c ON c.id = p.category_id ORDER BY c.sort, p.sort, p.id`).map(S.parseProduct));
 });
 
+const GST_RATES = [0, 5, 12, 18, 28];
 function productFields(b) {
   let variants = [];
   try { variants = typeof b.variants === 'string' ? JSON.parse(b.variants) : (b.variants || []); } catch { /* ignore */ }
@@ -105,7 +109,9 @@ function productFields(b) {
   return {
     name: str(b.name, 100), category_id: int(b.category_id) || null, description: str(b.description, 600), variants,
     badge: str(b.badge, 30), is_bestseller: bool(b.is_bestseller), is_featured: bool(b.is_featured),
-    is_available: bool(b.is_available), is_eggless: bool(b.is_eggless), sort: int(b.sort)
+    is_available: bool(b.is_available), is_eggless: bool(b.is_eggless), sort: int(b.sort),
+    gst_rate: b.gst_rate === '' || b.gst_rate === undefined || !GST_RATES.includes(Number(b.gst_rate)) ? null : Number(b.gst_rate),
+    hsn: str(b.hsn, 8).replace(/\D/g, '')
   };
 }
 
@@ -142,9 +148,9 @@ r.post('/products', withImage, (req, res) => {
   let slug = slugify(f.name);
   if (one('SELECT 1 FROM products WHERE slug = ?', slug)) slug += '-' + Date.now().toString(36);
   const image = req.file ? `/uploads/${req.file.filename}` : str(req.body.image_url, 300);
-  run(`INSERT INTO products(slug, name, category_id, description, variants, image, badge, is_bestseller, is_featured, is_available, is_eggless, sort)
-       VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`, slug, f.name, f.category_id, f.description, JSON.stringify(f.variants), image, f.badge,
-    f.is_bestseller, f.is_featured, f.is_available, f.is_eggless, f.sort);
+  run(`INSERT INTO products(slug, name, category_id, description, variants, image, badge, is_bestseller, is_featured, is_available, is_eggless, sort, gst_rate, hsn)
+       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`, slug, f.name, f.category_id, f.description, JSON.stringify(f.variants), image, f.badge,
+    f.is_bestseller, f.is_featured, f.is_available, f.is_eggless, f.sort, f.gst_rate, f.hsn);
   res.json({ ok: true });
 });
 
@@ -156,8 +162,8 @@ r.put('/products/:id', withImage, (req, res) => {
   if (!f.name) return bad(res, 'Product name is required.');
   let image = cur.image;
   if (req.file) { removeOldUpload(cur.image); image = `/uploads/${req.file.filename}`; }
-  run(`UPDATE products SET name=?, category_id=?, description=?, variants=?, image=?, badge=?, is_bestseller=?, is_featured=?, is_available=?, is_eggless=?, sort=? WHERE id=?`,
-    f.name, f.category_id, f.description, JSON.stringify(f.variants), image, f.badge, f.is_bestseller, f.is_featured, f.is_available, f.is_eggless, f.sort, id);
+  run(`UPDATE products SET name=?, category_id=?, description=?, variants=?, image=?, badge=?, is_bestseller=?, is_featured=?, is_available=?, is_eggless=?, sort=?, gst_rate=?, hsn=? WHERE id=?`,
+    f.name, f.category_id, f.description, JSON.stringify(f.variants), image, f.badge, f.is_bestseller, f.is_featured, f.is_available, f.is_eggless, f.sort, f.gst_rate, f.hsn, id);
   res.json({ ok: true });
 });
 

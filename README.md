@@ -29,6 +29,20 @@ The products and prices come from the shop's own price list (`src/catalogue.js`)
 5. **Admin → Settings → Testimonials:** add genuine customer reviews. Until then the home page shows a feedback invitation instead of invented reviews.
 6. Untick **"Show sample catalogue notice"** to remove the banner at the top of the site.
 
+## Counter billing (POS)
+
+Open **Admin → Billing (Counter)** on the shop computer, tablet or phone.
+
+- **Make a bill:** tap items (or type a name and press Enter). Sweets sold per kg ask for the weight: tap 100 g / 250 g / 500 g… or type the scale reading in grams. Items with no fixed price ask for today's price. Use **Loose item** for anything not in Products.
+- **Discount** in ₹ or %, optional customer mobile (registered customers earn loyalty points) and name.
+- **Payment:** Cash (shows the change to return), UPI, Card, or Split across them.
+- **Save & print** prints a receipt on a 58 mm or 80 mm thermal printer through the browser's print dialog (choose the printer once; set margins to *None*). After saving, **Send on WhatsApp** sends the bill to the customer's mobile.
+- **Branches:** pick the branch at the top. Each branch has its own bill numbers (`VSB1-2627-00001` = branch 1, financial year 2026–27) and its own stock.
+- **Bills & Day End:** today's sales by Cash / UPI / Card, GST collected, items sold, every bill (view, reprint, WhatsApp, cancel with a reason). **Print day-end report** for the cash drawer. Download CSVs of bills, items and the GST summary for your accountant. Pick any dates for a monthly GST summary.
+- **Stock:** turn on tracking for the items you want to count, enter the opening stock and a low-stock alert. Bills take stock out automatically; cancelled bills put it back. Use **+ Add** for new stock, **− Wastage** for damaged/expired, **Count** to correct after a physical count.
+
+**Before the first bill: Admin → Settings → Billing & GST.** Enter your **GSTIN** (and FSSAI number), branch names, paper width and the bill footer. Prices are treated as **including GST** (tick off to add GST on top). The default rate is 5%; set the right rate and HSN code for each category (**Set GST rate for a whole category**) or product (**Products → Edit**). Confirm these rates with your accountant. If you are under the GST composition scheme or not GST-registered, untick **Show GST on bills**.
+
 ## What's included
 
 | Area | Features |
@@ -37,6 +51,7 @@ The products and prices come from the shop's own price list (`src/catalogue.js`)
 | **Ordering** | Cart (saved in the browser), quantity changes, size/weight variants, server-side pricing, coupons, student discount, points redemption, pickup or delivery (fee and free-delivery threshold configurable), order number, WhatsApp confirmation link, order status tracking with timeline |
 | **Student Pass** | Registration with student-ID photo upload, admin approval/rejection/renewal/revocation, digital membership card with unique member number (`VSB-SP-YYYY-NNNN`) and QR code, public QR verification page, automatic discount, birthday points, student referral codes, validity period |
 | **Loyalty** | Customer accounts (mobile + password), welcome points, points on completed orders, redemption at checkout, referral codes (both people rewarded on the friend's first completed order), yearly birthday reward, points history, purchase history |
+| **Billing (POS)** | Counter billing for both branches, sweets by weight, GST (CGST/SGST) tax invoices, Cash/UPI/Card/split payments, thermal receipt printing, WhatsApp bills, cancel with stock reversal, day-end report, GST summary and CSV exports, stock tracking per branch with low-stock alerts |
 | **Admin** | Dashboard with revenue KPIs and a 30-day chart, orders and status updates (customers see these live), products (add/edit/delete, photo upload, sizes and prices, availability toggle), categories, offers, coupons, student approvals (with private ID viewing), customers and manual points adjustments, referrals, enquiries, daily/weekly/monthly sales reports with CSV export, business settings, database backup download, granting admin access |
 | **SEO** | Server-rendered HTML, per-page titles and descriptions, canonical URLs, Open Graph tags, `Bakery` structured data, `sitemap.xml`, `robots.txt` |
 

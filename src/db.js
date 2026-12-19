@@ -234,7 +234,19 @@ const DEFAULT_SETTINGS = {
   student_discount_percent: '10',
   student_validity_months: '12',
   student_referral_points: '50',
-  testimonials: '[]'
+  testimonials: '[]',
+  // Counter billing (Admin → Billing)
+  branch_1_name: 'Rangapuram branch',
+  branch_2_name: 'Saraswathi Cafe branch',
+  bill_prefix: 'VSB',
+  gst_enabled: '1',
+  gstin: '',
+  fssai: '',
+  prices_include_gst: '1',   // shop prices already include GST
+  default_gst_rate: '5',     // check every product's rate with your accountant
+  receipt_width: '80',       // thermal paper width in mm: 58 or 80
+  receipt_footer: 'Thank you! Visit again.',
+  billing_points: '1'        // registered customers earn loyalty points on counter bills
 };
 
 for (const [k, v] of Object.entries(DEFAULT_SETTINGS)) {

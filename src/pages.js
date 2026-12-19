@@ -552,7 +552,7 @@ r.get('/admin', (req, res) => {
 ${isAdmin ? `<div class="admin-shell" data-admin>
   <aside class="admin-side">
     <a href="/" class="brand">${R.logo()}<span class="brand-text"><span class="brand-name">VSB</span><span class="brand-sub">Admin</span></span></a>
-    <nav>${[['overview', 'chart', 'Dashboard'], ['orders', 'box', 'Orders'], ['products', 'cake', 'Products'], ['categories', 'tag', 'Categories'], ['offers', 'sparkle', 'Offers'], ['coupons', 'gift', 'Coupons'],
+    <nav>${[['overview', 'chart', 'Dashboard'], ['billing', 'cart', 'Billing (Counter)'], ['bills', 'copy', 'Bills & Day End'], ['stock', 'store', 'Stock'], ['orders', 'box', 'Orders'], ['products', 'cake', 'Products'], ['categories', 'tag', 'Categories'], ['offers', 'sparkle', 'Offers'], ['coupons', 'gift', 'Coupons'],
       ['students', 'cap', 'Student Passes'], ['customers', 'users', 'Customers & Loyalty'], ['referrals', 'share', 'Referrals'], ['enquiries', 'mail', 'Enquiries'], ['reports', 'chart', 'Sales Reports'], ['settings', 'settings', 'Settings']]
       .map(([k, ic, l]) => `<a href="#${k}" data-tab="${k}">${icon(ic)}<span>${l}</span><em data-badge="${k}" hidden></em></a>`).join('')}</nav>
     <div class="admin-side-foot"><a href="/" target="_blank">${icon('store')} View website</a><button data-logout>${icon('logout')} Log out</button></div>
@@ -562,6 +562,7 @@ ${isAdmin ? `<div class="admin-shell" data-admin>
 </div>
 <div class="modal" data-modal hidden><div class="modal-card"><button class="icon-btn modal-close" data-modal-close aria-label="Close">${icon('close')}</button><div data-modal-body></div></div></div>
 <div class="toast-wrap" data-toasts aria-live="polite"></div>
+<div class="print-area" data-print-area aria-hidden="true"></div>
 <script src="/js/admin.js?v=${R.ASSET_V}" defer></script>`
     : `<div class="admin-login"><div class="admin-login-card card">${R.logo('admin-logo')}<h1>VSB Admin</h1>
       ${req.user ? '<p class="form-error">This account doesn\'t have admin access. Log out and sign in with an admin account.</p><button class="btn btn-outline btn-block" data-logout>Log out</button>' : `
