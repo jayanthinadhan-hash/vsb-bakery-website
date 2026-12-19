@@ -29,7 +29,7 @@ const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 
 const DEFAULTS = {
   business_name: 'Vijaya Sweets & Bakery', phone: '', whatsapp: '', email: '', address: '', hours: '',
-  instagram: '', facebook: '', map_link: '', sample_notice: true,
+  instagram: '', facebook: '', map_link: '', address_2: '', map_link_2: '', sample_notice: true,
   earn_rupees_per_point: 20, point_value_rupees: 1, min_redeem_points: 50, max_redeem_percent: 50,
   signup_bonus_points: 25, referral_bonus_points: 50, birthday_bonus_points: 100,
   student_discount_percent: 10, student_validity_months: 12, student_referral_points: 50,
@@ -250,9 +250,15 @@ function navActive() {
   const cur = map[st.route] || st.route;
   $$('#nav [data-nav]').forEach(a => a.classList.toggle('active', a.dataset.nav === cur));
 }
+function branches() {
+  const s = S();
+  const list = [[s.address, s.map_link], [s.address_2, s.map_link_2]].filter(([a, m]) => a || safeUrl(m)).map(([a, m]) => ({ address: a || '', map: safeUrl(m) }));
+  return list.map((b, i) => ({ ...b, label: list.length > 1 ? `Branch ${i + 1}` : '' }));
+}
+const branchText = b => `${b.label ? `<strong>${b.label}</strong><br>` : ''}${esc(b.address).replace(/\n/g, '<br>')}`;
 function contactLines() {
   const s = S(), out = [];
-  if (s.address) out.push(`<li>${icon('pin')}<span>${esc(s.address).replace(/\n/g, '<br>')}</span></li>`);
+  branches().forEach(b => out.push(`<li>${icon('pin')}<span>${branchText(b)}${b.map ? `<br><a href="${esc(b.map)}" target="_blank" rel="noopener">Get directions</a>` : ''}</span></li>`));
   if (s.phone) out.push(`<li>${icon('phone')}<span><a href="tel:${esc(s.phone.replace(/[^\d+]/g, ''))}">${esc(s.phone)}</a></span></li>`);
   if (s.whatsapp) out.push(`<li>${WA}<a href="${esc(waLink('Hello ' + BIZ() + '!'))}" target="_blank" rel="noopener">WhatsApp ${esc(s.whatsapp)}</a></li>`);
   if (s.email) out.push(`<li>${icon('mail')}<span>${esc(s.email)}</span></li>`);
@@ -422,13 +428,14 @@ ${offers.length ? `<section class="section"><div class="container">${sectionHead
 </div></section>
 <section class="section visit"><div class="container visit-grid">
   <div class="visit-copy"><span class="eyebrow">Visit VSB</span><h2>Come say <em>hello</em></h2><p>Pick up your order, browse the counter, or just follow the smell of fresh baking.</p>${contactLines()}${socials()}
-    <div class="visit-ctas"><a href="#contact" class="btn btn-primary">Contact Us</a>${safeUrl(s.map_link) ? `<a href="${esc(safeUrl(s.map_link))}" target="_blank" rel="noopener" class="btn btn-outline">Get Directions</a>` : ''}</div></div>
+    <div class="visit-ctas"><a href="#contact" class="btn btn-primary">Contact Us</a>${branches().filter(b => b.map).map(b => `<a href="${esc(b.map)}" target="_blank" rel="noopener" class="btn btn-outline">${b.label ? b.label + ' directions' : 'Get Directions'}</a>`).join('')}</div></div>
   <div class="map-frame">${mapBox()}</div>
 </div></section>`;
 }
 function mapBox() {
-  const s = S(), link = safeUrl(s.map_link);
-  return `<div class="map-placeholder">${icon('pin')}<p>${s.address ? esc(s.address).replace(/\n/g, '<br>') : 'Our store location will appear here.'}</p>${link ? `<a href="${esc(link)}" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Open in Google Maps</a>` : ''}</div>`;
+  const bs = branches();
+  if (!bs.length) return `<div class="map-placeholder">${icon('pin')}<p>Our store location will appear here.</p></div>`;
+  return `<div class="map-placeholder">${icon('pin')}${bs.map(b => `<p>${branchText(b)}</p>${b.map ? `<a href="${esc(b.map)}" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Open ${b.label || 'location'} in Google Maps</a>` : ''}`).join('<span style="display:block;height:.8rem"></span>')}</div>`;
 }
 
 function viewAbout() {
@@ -655,7 +662,7 @@ function viewContact() {
   ${s.phone ? `<a class="contact-card" href="tel:${esc(s.phone.replace(/[^\d+]/g, ''))}">${icon('phone')}<div><h3>Call us</h3><p>${esc(s.phone)}</p></div></a>` : ''}
   ${s.email ? `<div class="contact-card">${icon('mail')}<div><h3>Email</h3><p>${esc(s.email)}</p></div></div>` : ''}
   <div class="contact-card">${icon('clock')}<div><h3>Business hours</h3><p>${s.hours ? esc(s.hours).replace(/\n/g, '<br>') : 'Hours will be published soon.'}</p></div></div>
-  <div class="contact-card">${icon('pin')}<div><h3>Visit us</h3><p>${s.address ? esc(s.address).replace(/\n/g, '<br>') : 'Store address will be published soon.'}</p>${safeUrl(s.map_link) ? `<a href="${esc(safeUrl(s.map_link))}" target="_blank" rel="noopener" class="link-arrow">Get directions ${icon('arrow')}</a>` : ''}</div></div>
+  ${branches().length ? branches().map(b => `<div class="contact-card">${icon('pin')}<div><h3>${b.label ? 'Visit ' + b.label : 'Visit us'}</h3><p>${esc(b.address).replace(/\n/g, '<br>')}</p>${b.map ? `<a href="${esc(b.map)}" target="_blank" rel="noopener" class="link-arrow">Get directions ${icon('arrow')}</a>` : ''}</div></div>`).join('') : `<div class="contact-card">${icon('pin')}<div><h3>Visit us</h3><p>Store address will be published soon.</p></div></div>`}
   ${socials() ? `<div class="contact-card">${icon('heart')}<div><h3>Follow us</h3>${socials()}</div></div>` : ''}
 </div>
 <form class="form card" data-form="enquiry" novalidate><h3>Send us a message</h3>
@@ -1197,8 +1204,10 @@ function adminSettings() {
   <div class="panel"><h2>Business details</h2><p class="muted">Shown across the site. Leave blank anything you don't want to publish yet.</p>
     <div class="field-row">${f('business_name', 'Business name', 'text', 'required maxlength="60"')}${f('whatsapp', 'WhatsApp number', 'tel', 'placeholder="10-digit mobile" maxlength="15"')}</div>
     <div class="field-row">${f('phone', 'Phone', 'tel', 'maxlength="20"')}${f('email', 'Email', 'email', 'maxlength="120"')}</div>
-    <div class="field-row">${ta('address', 'Address', 'Shop no., street, area, city, pincode')}${ta('hours', 'Business hours', 'e.g. Mon–Sun 8 am – 10 pm')}</div>
-    <div class="field-row three">${f('instagram', 'Instagram link', 'url', 'placeholder="https://instagram.com/…"')}${f('facebook', 'Facebook link', 'url', 'placeholder="https://facebook.com/…"')}${f('map_link', 'Google Maps link', 'url', 'placeholder="https://maps.app.goo.gl/…"')}</div>
+    <div class="field-row">${ta('address', 'Branch 1 address', 'Shop no., street, area, city, pincode')}${ta('address_2', 'Branch 2 address <em>(optional)</em>', 'Leave blank if you have one shop')}</div>
+    <div class="field-row">${f('map_link', 'Branch 1 Google Maps link', 'url', 'placeholder="https://maps.app.goo.gl/…"')}${f('map_link_2', 'Branch 2 Google Maps link', 'url', 'placeholder="https://maps.app.goo.gl/…"')}</div>
+    <div class="field-row">${ta('hours', 'Business hours', 'e.g. Mon–Sun 8 am – 10 pm')}</div>
+    <div class="field-row">${f('instagram', 'Instagram link', 'url', 'placeholder="https://instagram.com/…"')}${f('facebook', 'Facebook link', 'url', 'placeholder="https://facebook.com/…"')}</div>
     ${chk('sample_notice', 'Show the "preview catalogue" notice (turn off once real prices and photos are in)')}</div>
   <div class="panel"><h2>Ordering &amp; delivery</h2>${chk('delivery_enabled', 'Offer home delivery')}<div class="field-row">${f('delivery_fee', 'Delivery fee ₹', 'number', 'min="0"')}${f('free_delivery_above', 'Free delivery above ₹ (0 = never)', 'number', 'min="0"')}</div></div>
   <div class="panel"><h2>Loyalty points</h2><div class="field-row three">${f('earn_rupees_per_point', 'Spend ₹ to earn 1 point', 'number', 'min="1"')}${f('point_value_rupees', '1 point is worth ₹', 'number', 'min="0" step="0.5"')}${f('min_redeem_points', 'Minimum points to redeem', 'number', 'min="0"')}</div>
@@ -1213,10 +1222,10 @@ async function adminSaveSettings(f, btn) {
   const d = fd(f);
   if (!String(d.business_name || '').trim()) return showErr(f, 'Business name is required.');
   if (d.whatsapp && !validMobile(d.whatsapp) && digits(d.whatsapp).length < 11) return showErr(f, 'Enter the WhatsApp number as a 10-digit mobile, or with country code.');
-  for (const k of ['instagram', 'facebook', 'map_link']) if (d[k] && !safeUrl(d[k])) return showErr(f, `The ${k.replace('_', ' ')} must start with https://`);
+  for (const [k, l] of [['instagram', 'Instagram link'], ['facebook', 'Facebook link'], ['map_link', 'Branch 1 Google Maps link'], ['map_link_2', 'Branch 2 Google Maps link']]) if (d[k] && !safeUrl(d[k])) return showErr(f, `The ${l} must start with https://`);
   const numbers = ['delivery_fee', 'free_delivery_above', 'earn_rupees_per_point', 'point_value_rupees', 'min_redeem_points', 'max_redeem_percent', 'signup_bonus_points', 'referral_bonus_points', 'birthday_bonus_points', 'student_discount_percent', 'student_validity_months', 'student_referral_points'];
   const out = { business_name: d.business_name.trim().slice(0, 60) };
-  for (const k of ['whatsapp', 'phone', 'email', 'address', 'hours', 'instagram', 'facebook', 'map_link']) out[k] = String(d[k] || '').trim().slice(0, 400);
+  for (const k of ['whatsapp', 'phone', 'email', 'address', 'address_2', 'hours', 'instagram', 'facebook', 'map_link', 'map_link_2']) out[k] = String(d[k] || '').trim().slice(0, 400);
   for (const k of numbers) out[k] = Math.max(0, Number(d[k]) || 0);
   out.earn_rupees_per_point = Math.max(1, out.earn_rupees_per_point); out.max_redeem_percent = Math.min(100, out.max_redeem_percent); out.student_validity_months = Math.max(1, out.student_validity_months || 12);
   for (const k of ['sample_notice', 'delivery_enabled']) out[k] = !!d[k];
