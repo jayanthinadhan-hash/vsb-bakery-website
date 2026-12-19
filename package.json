@@ -1,0 +1,21 @@
+{
+  "name": "vsb-bakery",
+  "version": "1.0.0",
+  "description": "Vijaya Sweets & Bakery (VSB) website: storefront, online ordering, Student Pass, loyalty rewards and admin dashboard",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "gen-images": "node scripts/gen-images.js"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "express": "^4.22.3",
+    "multer": "^2.5.0",
+    "qrcode": "^1.5.4"
+  },
+  "engines": {
+    "node": ">=22.5"
+  },
+  "private": true
+}

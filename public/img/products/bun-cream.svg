@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 480" width="600" height="480">
+<defs>
+<radialGradient id="bg" cx="50%" cy="38%" r="75%"><stop offset="0" stop-color="#faf5ed"/><stop offset=".65" stop-color="#F5ECDF"/><stop offset="1" stop-color="#e6ded2"/></radialGradient>
+<radialGradient id="shadow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#3B2418" stop-opacity=".28"/><stop offset="1" stop-color="#3B2418" stop-opacity="0"/></radialGradient>
+<linearGradient id="gold" x1="0" x2="1"><stop offset="0" stop-color="#E7CD95"/><stop offset=".5" stop-color="#C49A4A"/><stop offset="1" stop-color="#A87E33"/></linearGradient>
+</defs>
+<rect width="600" height="480" fill="url(#bg)"/>
+<circle cx="300" cy="230" r="205" fill="none" stroke="#EAD9C2" stroke-width="1.2"/>
+<circle cx="300" cy="230" r="188" fill="none" stroke="#EAD9C2" stroke-width=".6" stroke-dasharray="2 6"/>
+<g transform="translate(300 262) scale(1.12) translate(-300 -262)"><ellipse cx="300" cy="406" rx="200" ry="22" fill="url(#shadow)"/>
+<ellipse cx="300" cy="392" rx="190" ry="30.400000000000002" fill="#fff"/><ellipse cx="300" cy="389" rx="168" ry="23.520000000000003" fill="#F3ECE3"/><ellipse cx="300" cy="352" rx="150" ry="40" fill="#a06b2f"/><path d="M150 348 q0 -60 150 -64 q150 4 150 64 q-150 30 -300 0z" fill="#D58E3F"/><path d="M160 300 q140 -44 280 0 q-10 -30 -40 -36 q-100 26 -200 0 q-30 8 -40 36z" fill="#FFFBF2"/><circle cx="185" cy="284" r="17" fill="#FFF8EA"/><circle cx="223" cy="277" r="17" fill="#FFF8EA"/><circle cx="261" cy="271.87564434701784" r="17" fill="#FFF8EA"/><circle cx="299" cy="270" r="17" fill="#FFF8EA"/><circle cx="337" cy="271.87564434701784" r="17" fill="#FFF8EA"/><circle cx="375" cy="277" r="17" fill="#FFF8EA"/><circle cx="413" cy="284" r="17" fill="#FFF8EA"/><path d="M160 278 q0 -90 140 -96 q140 6 140 96 q-140 -22 -280 0z" fill="#D58E3F"/><ellipse cx="260" cy="214" rx="60" ry="16" fill="#fff" opacity=".2"/><path d="M230 186 q70 -20 140 0" stroke="#fff" stroke-width="5" opacity=".8" fill="none" stroke-dasharray="2 10" stroke-linecap="round"/></g>
+</svg>

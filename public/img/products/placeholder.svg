@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 480" width="600" height="480">
+<defs>
+<radialGradient id="bg" cx="50%" cy="38%" r="75%"><stop offset="0" stop-color="#fbf6ef"/><stop offset=".65" stop-color="#F7EEE2"/><stop offset="1" stop-color="#e8e0d4"/></radialGradient>
+<radialGradient id="shadow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#3B2418" stop-opacity=".28"/><stop offset="1" stop-color="#3B2418" stop-opacity="0"/></radialGradient>
+<linearGradient id="gold" x1="0" x2="1"><stop offset="0" stop-color="#E7CD95"/><stop offset=".5" stop-color="#C49A4A"/><stop offset="1" stop-color="#A87E33"/></linearGradient>
+</defs>
+<rect width="600" height="480" fill="url(#bg)"/>
+<circle cx="300" cy="230" r="205" fill="none" stroke="#EAD9C2" stroke-width="1.2"/>
+<circle cx="300" cy="230" r="188" fill="none" stroke="#EAD9C2" stroke-width=".6" stroke-dasharray="2 6"/>
+<g transform="translate(300 262) scale(1.12) translate(-300 -262)"><g transform="translate(300 230)" fill="none" stroke="#C49A4A" stroke-width="3"><circle r="60"/><path d="M-26 6 h52 M-20 6 v26 h40 v-26 M0 -26 c8 8 8 16 0 22 c-8 -6 -8 -14 0 -22z"/></g><text x="300" y="350" text-anchor="middle" font-family="Georgia, serif" font-size="22" fill="#8A6249">Vijaya Sweets &amp; Bakery</text></g>
+</svg>
