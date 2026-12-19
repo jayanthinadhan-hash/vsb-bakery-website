@@ -444,10 +444,10 @@
       <section class="panel"><h2>Business details</h2><p class="muted">These appear in the header, footer, contact page and WhatsApp buttons. Leave blank anything you don't want shown.</p>
         <div class="field-row">${f('business_name', 'Business name')}${f('phone', 'Phone number', '(as displayed)')}</div>
         <div class="field-row">${f('whatsapp', 'WhatsApp number', '(with country code, e.g. 91XXXXXXXXXX)')}${f('email', 'Email')}</div>
-        ${f('address', 'Store address', '', 'textarea')}
+        <div class="field-row">${f('address', 'Branch 1 address', '', 'textarea')}${f('address_2', 'Branch 2 address', '(leave blank if you have one shop)', 'textarea')}</div>
         ${f('hours', 'Business hours', '(one line per day / range)', 'textarea')}
         <div class="field-row">${f('instagram', 'Instagram URL', '(https://…)')}${f('facebook', 'Facebook URL', '(https://…)')}</div>
-        ${f('map_link', 'Google Maps link', '(Share → Copy link)')}
+        <div class="field-row">${f('map_link', 'Branch 1 Google Maps link', '(Share → Copy link)')}${f('map_link_2', 'Branch 2 Google Maps link', '(Share → Copy link)')}</div>
         ${f('map_embed_url', 'Google Maps embed URL', '(Share → Embed a map → copy the src="…" URL only)')}
         <label class="toggle"><input type="checkbox" name="sample_data_notice" ${s.sample_data_notice === '1' ? 'checked' : ''}> <span>Show "sample catalogue" notice on the website (switch off once real photos &amp; prices are added)</span></label>
       </section>

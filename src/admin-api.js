@@ -347,7 +347,7 @@ r.put('/settings', (req, res) => {
         } catch { v = '[]'; }
       }
       if (key === 'map_embed_url' && v && !/^https:\/\/(www\.)?google\.[a-z.]+\/maps\/embed/.test(v)) v = '';
-      if (['instagram', 'facebook', 'map_link'].includes(key) && v && !/^https:\/\//.test(v)) v = '';
+      if (['instagram', 'facebook', 'map_link', 'map_link_2'].includes(key) && v && !/^https:\/\//.test(v)) v = '';
       setSetting(key, v);
     }
   });

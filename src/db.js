@@ -198,16 +198,18 @@ function tx(fn) {
 const DEFAULT_SETTINGS = {
   business_name: 'Vijaya Sweets & Bakery',
   tagline: 'Freshly Baked. Perfectly Delicious.',
-  phone: '',
-  whatsapp: '',            // digits with country code, e.g. 91XXXXXXXXXX
+  phone: '9966728588',
+  whatsapp: '919966728588', // digits with country code
   email: '',
-  address: '',
+  address: 'MBT Road, Opp. Indian Oil petrol pump, Rangapuram, Palamaner - 517408 (A.P.)',
+  address_2: 'MBT Road, Beside Saraswathi Cafe, Palamaner - 517408 (A.P.)',
   map_embed_url: '',       // Google Maps "Embed a map" src URL
-  map_link: '',            // Google Maps share link
-  hours: '',               // one line per day/range
-  instagram: '',
+  map_link: 'https://maps.app.goo.gl/6zLZoStwjr1d1FZYA?g_st=ic',   // Branch 1 Google Maps share link
+  map_link_2: 'https://maps.app.goo.gl/pmTq9tnRRK2n2a3q7?g_st=ic', // Branch 2 Google Maps share link
+  hours: 'Mon – Sun: 6:30 am – 10:30 pm', // one line per day/range
+  instagram: 'https://www.instagram.com/vijaya_sweetsbakery?jplx=Z2t1MGtheWRqN3Jj',
   facebook: '',
-  sample_data_notice: '1', // shows a "sample catalogue" notice until switched off
+  sample_data_notice: '0', // set to '1' to show a "sample catalogue" notice
   delivery_enabled: '1',
   delivery_fee: '0',
   free_delivery_above: '0',

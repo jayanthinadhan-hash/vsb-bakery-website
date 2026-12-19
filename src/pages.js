@@ -163,7 +163,7 @@ ${offers.length ? `<section class="section">
       <p>Pick up your order, browse the counter, or just follow the smell of fresh baking.</p>
       ${contactLines(s)}
       ${socials(s)}
-      <div class="visit-ctas"><a href="/contact" class="btn btn-primary">Contact Us</a>${s.map_link ? `<a href="${esc(s.map_link)}" target="_blank" rel="noopener" class="btn btn-outline">Get Directions</a>` : ''}</div>
+      <div class="visit-ctas"><a href="/contact" class="btn btn-primary">Contact Us</a>${R.branches(s).filter(b => b.map).map(b => `<a href="${esc(b.map)}" target="_blank" rel="noopener" class="btn btn-outline">${b.label ? b.label + ' directions' : 'Get Directions'}</a>`).join('')}</div>
     </div>
     <div class="map-frame reveal">${mapEmbed(s)}</div>
   </div>
@@ -173,7 +173,9 @@ ${offers.length ? `<section class="section">
 
 function mapEmbed(s) {
   if (s.map_embed_url) return `<iframe src="${esc(s.map_embed_url)}" title="Vijaya Sweets &amp; Bakery location on Google Maps" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>`;
-  return `<div class="map-placeholder">${icon('pin')}<p>Our store location map will appear here.</p></div>`;
+  const bs = R.branches(s);
+  if (!bs.length) return `<div class="map-placeholder">${icon('pin')}<p>Our store location map will appear here.</p></div>`;
+  return `<div class="map-placeholder">${icon('pin')}${bs.map(b => `<p>${R.branchText(b)}</p>${b.map ? `<a href="${esc(b.map)}" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Open ${b.label || 'location'} in Google Maps</a>` : ''}`).join('<span style="display:block;height:.8rem"></span>')}</div>`;
 }
 
 function membershipCardMock(s) {
@@ -447,7 +449,7 @@ ${pageHero({ eyebrow: 'Contact Us', title: 'We\'d love to <em>hear from you</em>
     ${s.phone ? `<a class="contact-card reveal" href="tel:${esc(s.phone.replace(/[^\d+]/g, ''))}">${icon('phone')}<div><h3>Call us</h3><p>${esc(s.phone)}</p></div></a>` : ''}
     ${s.email ? `<a class="contact-card reveal" href="mailto:${esc(s.email)}">${icon('mail')}<div><h3>Email</h3><p>${esc(s.email)}</p></div></a>` : ''}
     <div class="contact-card reveal">${icon('clock')}<div><h3>Business hours</h3><p>${s.hours ? esc(s.hours).replace(/\n/g, '<br>') : 'Hours will be published soon.'}</p></div></div>
-    <div class="contact-card reveal">${icon('pin')}<div><h3>Visit us</h3><p>${s.address ? esc(s.address).replace(/\n/g, '<br>') : 'Store address will be published soon.'}</p>${s.map_link ? `<a href="${esc(s.map_link)}" target="_blank" rel="noopener" class="link-arrow">Get directions ${icon('arrow')}</a>` : ''}</div></div>
+    ${R.branches(s).length ? R.branches(s).map(b => `<div class="contact-card reveal">${icon('pin')}<div><h3>${b.label ? 'Visit ' + b.label : 'Visit us'}</h3><p>${esc(b.address).replace(/\n/g, '<br>')}</p>${b.map ? `<a href="${esc(b.map)}" target="_blank" rel="noopener" class="link-arrow">Get directions ${icon('arrow')}</a>` : ''}</div></div>`).join('') : `<div class="contact-card reveal">${icon('pin')}<div><h3>Visit us</h3><p>Store address will be published soon.</p></div></div>`}
     ${socials(s) ? `<div class="contact-card reveal">${icon('heart')}<div><h3>Follow us</h3>${socials(s)}</div></div>` : ''}
   </div>
   <form class="form card reveal" id="enquiry" data-enquiry-form novalidate>

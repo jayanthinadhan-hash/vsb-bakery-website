@@ -93,9 +93,17 @@ function header(active, user) {
 </div>`;
 }
 
+// Shop branches: Branch 1 uses address/map_link, Branch 2 uses address_2/map_link_2.
+function branches(s) {
+  const url = u => /^https:\/\//.test(u || '') ? u : '';
+  const list = [[s.address, s.map_link], [s.address_2, s.map_link_2]].filter(([a, m]) => a || url(m)).map(([a, m]) => ({ address: a || '', map: url(m) }));
+  return list.map((b, i) => ({ ...b, label: list.length > 1 ? `Branch ${i + 1}` : '' }));
+}
+const branchText = b => `${b.label ? `<strong>${b.label}</strong><br>` : ''}${esc(b.address).replace(/\n/g, '<br>')}`;
+
 function contactLines(s, { compact = false } = {}) {
   const rows = [];
-  if (s.address) rows.push(`<li>${icon('pin')}<span>${esc(s.address).replace(/\n/g, '<br>')}</span></li>`);
+  for (const b of branches(s)) rows.push(`<li>${icon('pin')}<span>${branchText(b)}${b.map ? `<br><a href="${esc(b.map)}" target="_blank" rel="noopener">Get directions</a>` : ''}</span></li>`);
   if (s.phone) rows.push(`<li>${icon('phone')}<a href="tel:${esc(s.phone.replace(/[^\d+]/g, ''))}">${esc(s.phone)}</a></li>`);
   if (s.whatsapp) rows.push(`<li>${WA_ICON}<a href="https://wa.me/${esc(s.whatsapp.replace(/\D/g, ''))}" target="_blank" rel="noopener">WhatsApp us</a></li>`);
   if (s.email) rows.push(`<li>${icon('mail')}<a href="mailto:${esc(s.email)}">${esc(s.email)}</a></li>`);
@@ -315,4 +323,4 @@ function authPanel({ heading = 'Welcome to VSB', sub = 'Log in or create a free 
 </div>`;
 }
 
-module.exports = { esc, inr, icon, WA_ICON, logo, layout, productCard, sectionHead, pageHero, offerCard, authPanel, contactLines, socials, OFFER_META };
+module.exports = { esc, inr, icon, WA_ICON, logo, layout, productCard, sectionHead, pageHero, offerCard, authPanel, contactLines, socials, branches, branchText, OFFER_META };

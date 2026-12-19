@@ -12,6 +12,10 @@ This guide uses **Render** (render.com), a hosting service that builds the site 
 
 ## Steps (about 10 minutes)
 
+**Shortcut:** sign in to Render, then open
+https://render.com/deploy?repo=https://github.com/jayanthinadhan-hash/vsb-bakery-website
+and continue from step 3.
+
 1. In Render, click **New** → **Blueprint**.
 2. Choose the **vsb-bakery-website** repository. If you don't see it, click the option to configure GitHub access and allow Render to read that repository.
 3. Render reads `render.yaml` and shows one service, **vijaya-sweets-bakery**, with a disk called **vsb-data**.
@@ -21,7 +25,7 @@ This guide uses **Render** (render.com), a hosting service that builds the site 
 5. Click **Apply** (or **Deploy Blueprint**). The first build takes a few minutes.
 6. When the status shows **Live**, Render displays the site's address, something like `https://vijaya-sweets-bakery.onrender.com`.
 7. Open that address on your phone. 🎉
-8. Go to `/admin` on that address, log in with the mobile number and password from step 4, and work through the "Before launch" checklist in `README.md`: contact details, real prices and photos, then switch off the sample notice.
+8. Go to `/admin` on that address and log in with the mobile number and password from step 4. Your WhatsApp number, phone, both branch addresses, hours, Instagram and map links are already filled in (Admin → Settings). Replace the sample prices and photos in **Products** before you share the address.
 
 ## Updates
 
