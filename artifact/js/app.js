@@ -44,7 +44,7 @@ const BUILTIN_IMAGES = ['bread-garlic', 'bread-milk', 'bread-multigrain', 'bread
 
 // ---------------------------------------------------------------- state
 const st = {
-  db: null, user: null, assets: null, uid: null, admin: false,
+  db: null, user: null, assets: null, uid: null, admin: false, owner: false,
   dbState: 'loading', // loading | ready | absent | timeout
   site: {}, cats: [], products: [], offers: [], coupons: [], loaded: {},
   me: null, meLoaded: false, orders: [], enqs: [], account: null,
@@ -154,6 +154,7 @@ function boot(saved) {
     if (!user) { scheduleRender(); return; }
     try { st.uid = await user.id(); } catch { st.uid = null; }
     try { st.admin = !!(await user.canEdit()); } catch { st.admin = false; }
+    try { st.owner = !!(await user.isOwner()); } catch { st.owner = false; }
     chrome();
     if (db && st.uid) startCustomer();
     if (db && st.admin) startAdmin();
@@ -1003,13 +1004,15 @@ function viewAdmin() {
     return `<section class="section"><div class="container narrow"><div class="card gate">${icon('shield')}<h3>Admin access only</h3><p class="muted">The admin dashboard is available to the owner and editors of this app.</p><a href="#home" class="btn btn-outline">Back to the bakery</a></div></div></section>`;
   }
   const badges = { orders: allOrders().filter(o => o.st.status === 'placed').length, students: pendingStudents().length, enquiries: Object.values(st.A.enqs).flat().filter(e => !e.handled).length };
-  const tab = TABS.find(t => t[0] === st.tab) ? st.tab : 'overview';
-  const title = TABS.find(t => t[0] === tab)[2];
+  // Settings is for the owner only; staff (Editors) get every other tab.
+  const tabs = TABS.filter(t => t[0] !== 'settings' || st.owner);
+  const tab = tabs.find(t => t[0] === st.tab) ? st.tab : 'overview';
+  const title = tabs.find(t => t[0] === tab)[2];
   const loading = !st.A.custLoaded || !st.A.accLoaded;
-  return `<div class="admin-wrap"><nav class="admin-tabs-m" aria-label="Admin sections">${TABS.map(([k, , l]) => `<a href="#admin-${k}" class="${k === tab ? 'is-active' : ''}">${l}${badges[k] ? `<em>${badges[k]}</em>` : ''}</a>`).join('')}</nav>
-  <div class="admin-shell"><aside class="admin-side"><nav>${TABS.map(([k, ic, l]) => `<a href="#admin-${k}" class="${k === tab ? 'is-active' : ''}">${icon(ic)}<span>${l}</span>${badges[k] ? `<em>${badges[k]}</em>` : ''}</a>`).join('')}</nav>
+  return `<div class="admin-wrap"><nav class="admin-tabs-m" aria-label="Admin sections">${tabs.map(([k, , l]) => `<a href="#admin-${k}" class="${k === tab ? 'is-active' : ''}">${l}${badges[k] ? `<em>${badges[k]}</em>` : ''}</a>`).join('')}</nav>
+  <div class="admin-shell"><aside class="admin-side"><nav>${tabs.map(([k, ic, l]) => `<a href="#admin-${k}" class="${k === tab ? 'is-active' : ''}">${icon(ic)}<span>${l}</span>${badges[k] ? `<em>${badges[k]}</em>` : ''}</a>`).join('')}</nav>
     <div class="admin-side-foot"><a href="#home">${icon('store')} View storefront</a></div></aside>
-  <div class="admin-main"><header class="admin-top"><h1>${title}</h1><span class="admin-user">Admin</span></header>
+  <div class="admin-main"><header class="admin-top"><h1>${title}</h1><span class="admin-user">${st.owner ? 'Owner' : 'Staff'}</span></header>
   <div class="admin-content">${loading ? '<p class="loading">Loading admin data…</p>' : (ADMIN_VIEWS[tab] || adminOverview)()}</div></div></div></div>`;
 }
 const kpi = (label, value, sub, href) => `<${href ? `a href="#admin-${href}"` : 'div'} class="kpi"><span>${label}</span><strong>${value}</strong>${sub ? `<em>${sub}</em>` : ''}</${href ? 'a' : 'div'}>`;
@@ -1022,7 +1025,7 @@ function adminOverview() {
   const custN = Object.keys(st.A.customers).length;
   const ps = pendingStudents().length;
   const sampleNotice = S().sample_notice === true || S().sample_notice === '1';
-  return `${sampleNotice || !S().whatsapp ? `<div class="admin-alert">${!S().whatsapp ? 'Add your WhatsApp number, phone, address and hours in <a href="#admin-settings">Settings</a> so customers can reach you. ' : ''}${sampleNotice ? 'Prices and photos are sample values: update them in <a href="#admin-products">Products</a>, then switch off the preview notice in Settings.' : ''}</div>` : ''}
+  return `${sampleNotice || !S().whatsapp ? `<div class="admin-alert">${!S().whatsapp ? (st.owner ? 'Add your WhatsApp number, phone, address and hours in <a href="#admin-settings">Settings</a> so customers can reach you. ' : 'Contact details haven\'t been added yet. The owner can add them in Settings. ') : ''}${sampleNotice ? `Prices and photos are sample values: update them in <a href="#admin-products">Products</a>${st.owner ? ', then switch off the preview notice in Settings' : ''}.` : ''}</div>` : ''}
   <div class="kpis">${kpi('Orders today', tOrders.length, inr(tOrders.reduce((a, o) => a + o.total, 0)), 'orders')}${kpi('This month', inr(mOrders.reduce((a, o) => a + o.total, 0)), plural(mOrders.length, 'order'), 'reports')}${kpi('Open orders', open.length, `${allOrders().filter(o => o.st.status === 'placed').length} new`, 'orders')}${kpi('Customers', custN, '', 'customers')}${kpi('Student approvals', ps, 'waiting', 'students')}${kpi('Products', st.products.length, `${st.products.filter(p => p.available === false).length} unavailable`, 'products')}</div>
   <div class="admin-grid"><div class="panel"><div class="panel-head"><h2>Last 14 days</h2><a class="link-arrow" href="#admin-reports">Reports ${icon('arrow')}</a></div>${bars(series('daily', 14))}</div>
     <div class="panel"><h2>Latest orders</h2>${open.slice(0, 6).map(o => `<p style="display:flex;justify-content:space-between;gap:.6rem;margin:.4rem 0"><span><strong class="mono">${esc(o.id)}</strong><br><span class="tiny" style="margin:0">${esc(o.name)} · ${inr(o.total)}</span></span><span class="status-pill s-${esc(o.st.status)}">${esc(STATUS[o.st.status])}</span></p>`).join('') || '<p class="muted">No open orders.</p>'}<a class="link-arrow" href="#admin-orders">All orders ${icon('arrow')}</a></div></div>`;
@@ -1219,6 +1222,7 @@ function adminSettings() {
   <p class="form-error" data-form-error hidden></p><div class="sticky-save"><button class="btn btn-primary btn-lg" type="submit">Save settings</button></div></form>`;
 }
 async function adminSaveSettings(f, btn) {
+  if (!st.owner) return showErr(f, 'Only the owner can change settings.');
   const d = fd(f);
   if (!String(d.business_name || '').trim()) return showErr(f, 'Business name is required.');
   if (d.whatsapp && !validMobile(d.whatsapp) && digits(d.whatsapp).length < 11) return showErr(f, 'Enter the WhatsApp number as a 10-digit mobile, or with country code.');
