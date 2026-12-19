@@ -14,13 +14,13 @@ fs.mkdirSync(PRIVATE_UPLOADS, { recursive: true });
 
 const TYPES = { 'image/jpeg': '.jpg', 'image/png': '.png', 'image/webp': '.webp' };
 
-function uploader(dir) {
+function uploader(dir, maxMB = 5) {
   return multer({
     storage: multer.diskStorage({
       destination: dir,
       filename: (_req, file, cb) => cb(null, crypto.randomBytes(12).toString('hex') + TYPES[file.mimetype])
     }),
-    limits: { fileSize: 5 * 1024 * 1024, files: 1 },
+    limits: { fileSize: maxMB * 1024 * 1024, files: 1 },
     fileFilter: (_req, file, cb) => TYPES[file.mimetype] ? cb(null, true) : cb(new Error('Please upload a JPG, PNG or WebP image.'))
   });
 }
@@ -37,6 +37,6 @@ function looksLikeImage(file) {
 
 module.exports = {
   PUBLIC_UPLOADS, PRIVATE_UPLOADS, looksLikeImage,
-  productUpload: uploader(PUBLIC_UPLOADS),
+  productUpload: uploader(PUBLIC_UPLOADS, 15), // shrunk to WebP after upload
   studentIdUpload: uploader(PRIVATE_UPLOADS)
 };

@@ -243,7 +243,7 @@
           <label class="field"><span>Category</span><select name="category_id">${cats.map(c => `<option value="${c.id}" ${p?.category_id === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></label></div>
         <label class="field"><span>Description</span><textarea name="description" rows="3">${esc(p?.description || '')}</textarea></label>
         <div class="field"><span>Sizes / weights &amp; prices (₹) — leave empty for “Price on request”</span><div data-variants>${variants.map(vRow).join('')}</div><button type="button" class="btn btn-outline btn-sm" data-vadd style="justify-self:start">+ Add size</button></div>
-        <div class="field-row"><label class="field"><span>Photo <em>(JPG/PNG/WebP, max 5 MB)</em></span><input type="file" name="image" accept="image/jpeg,image/png,image/webp"></label>
+        <div class="field-row"><label class="field"><span>Photo <em>(JPG/PNG/WebP, max 15 MB, resized automatically)</em></span><input type="file" name="image" accept="image/jpeg,image/png,image/webp"></label>
           ${p?.image ? `<div class="field"><span>Current photo</span><img src="${esc(p.image)}" class="thumb lg" alt=""></div>` : ''}</div>
         <div class="field-row"><label class="field"><span>Badge <em>(optional, e.g. "New")</em></span><input name="badge" value="${esc(p?.badge || '')}"></label>
           <label class="field"><span>Sort order</span><input name="sort" type="number" value="${esc(p?.sort ?? 0)}"></label></div>

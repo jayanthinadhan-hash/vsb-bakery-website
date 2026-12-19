@@ -5,6 +5,7 @@ const express = require('express');
 const { one, all, run, tx, getSettings, setSetting, num, DEFAULT_SETTINGS, db, DATA_DIR } = require('./db');
 const A = require('./auth');
 const S = require('./services');
+const sharp = require('sharp');
 const { productUpload, looksLikeImage, PRIVATE_UPLOADS, PUBLIC_UPLOADS } = require('./uploads');
 
 const r = express.Router();
@@ -96,9 +97,25 @@ function productFields(b) {
 }
 
 function withImage(req, res, next) {
-  productUpload.single('image')(req, res, err => {
+  productUpload.single('image')(req, res, async err => {
     if (err) return bad(res, err.message);
-    if (req.file && !looksLikeImage(req.file.path)) { fs.unlink(req.file.path, () => {}); return bad(res, 'That file doesn\'t look like an image.'); }
+    if (!req.file) return next();
+    if (!looksLikeImage(req.file.path)) { fs.unlink(req.file.path, () => {}); return bad(res, 'That file doesn\'t look like an image.'); }
+    // Phone photos are often 3–5 MB. Shrink to at most 1000 px and save as
+    // WebP (usually 40–120 KB) so product pages load fast on mobile data.
+    const original = req.file.path;
+    const filename = require('crypto').randomBytes(12).toString('hex') + '.webp';
+    try {
+      await sharp(original, { limitInputPixels: 50e6 }).rotate()
+        .resize({ width: 1000, height: 1000, fit: 'inside', withoutEnlargement: true })
+        .webp({ quality: 80 }).toFile(path.join(PUBLIC_UPLOADS, filename));
+    } catch {
+      fs.unlink(original, () => {});
+      return bad(res, 'That image couldn\'t be read. Please try a different photo.');
+    }
+    fs.unlink(original, () => {});
+    req.file.filename = filename;
+    req.file.path = path.join(PUBLIC_UPLOADS, filename);
     next();
   });
 }

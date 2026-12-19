@@ -189,7 +189,7 @@
   // ======================= Catalogue filter =======================
   const catNav = $('[data-cat-nav]');
   if (catNav) {
-    const search = $('[data-search]');
+    const search = $('input[data-search]');
     const eggless = $('[data-eggless-only]');
     let filter = location.hash.slice(1);
     const apply = () => {

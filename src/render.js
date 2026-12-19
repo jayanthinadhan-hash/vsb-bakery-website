@@ -200,9 +200,8 @@ ${noindex ? '<meta name="robots" content="noindex">' : ''}
 <meta name="theme-color" content="#3B2418">
 <link rel="icon" href="/img/favicon-48.png" type="image/png">
 <link rel="apple-touch-icon" href="/img/brand/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preload" href="/fonts/manrope-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/cormorant-garamond-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/css/style.css?v=${ASSET_V}">
 ${jsonLd(s, base)}
 </head>
@@ -220,7 +219,10 @@ ${scripts}
 </body>
 </html>`;
 }
-const ASSET_V = Date.now().toString(36);
+// Changes only when the CSS or JS changes, so browsers can cache them for a year.
+const ASSET_V = require('crypto').createHash('sha1')
+  .update(['css/style.css', 'css/admin.css', 'js/app.js', 'js/admin.js'].map(f => require('fs').readFileSync(require('path').join(__dirname, '..', 'public', f))).join(''))
+  .digest('hex').slice(0, 10);
 
 // ---------- Components ----------
 function productCard(p, { compact = false } = {}) {
@@ -324,4 +326,4 @@ function authPanel({ heading = 'Welcome to VSB', sub = 'Log in or create a free 
 </div>`;
 }
 
-module.exports = { esc, inr, icon, WA_ICON, logo, layout, productCard, sectionHead, pageHero, offerCard, authPanel, contactLines, socials, branches, branchText, OFFER_META };
+module.exports = { ASSET_V, esc, inr, icon, WA_ICON, logo, layout, productCard, sectionHead, pageHero, offerCard, authPanel, contactLines, socials, branches, branchText, OFFER_META };

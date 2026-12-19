@@ -4,6 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const express = require('express');
+const compression = require('compression');
 
 const { one, run, db, DATA_DIR, getSettings } = require('./src/db');
 const A = require('./src/auth');
@@ -23,8 +24,8 @@ app.use((req, res, next) => {
   res.setHeader('Content-Security-Policy', [
     "default-src 'self'",
     "script-src 'self'",
-    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-    "font-src 'self' https://fonts.gstatic.com",
+    "style-src 'self' 'unsafe-inline'",
+    "font-src 'self'",
     "img-src 'self' data: blob:",
     "frame-src https://www.google.com https://maps.google.com",
     "connect-src 'self'",
@@ -37,8 +38,18 @@ app.use((req, res, next) => {
 });
 
 app.get('/healthz', (_req, res) => { one('SELECT 1 AS ok'); res.type('text/plain').send('ok'); });
-app.use(express.static(path.join(__dirname, 'public'), { maxAge: process.env.NODE_ENV === 'production' ? '7d' : 0, index: false }));
-app.use('/uploads', express.static(require('./src/uploads').PUBLIC_UPLOADS, { maxAge: '30d', index: false, dotfiles: 'deny' }));
+// Compress pages, CSS, JS, SVG and JSON (often 70–85% smaller on mobile data).
+app.use(compression({ threshold: 1024 }));
+// Static files. Versioned CSS/JS (?v=…), fonts and uploaded photos never change
+// at the same address, so phones may keep them for a year. Other files: 7 days.
+const YEAR = 'public, max-age=31536000, immutable';
+const staticFiles = express.static(path.join(__dirname, 'public'), { index: false, cacheControl: false });
+app.use((req, res, next) => {
+  const long = req.query.v || req.path.startsWith('/fonts/');
+  res.setHeader('Cache-Control', long ? YEAR : (process.env.NODE_ENV === 'production' ? 'public, max-age=604800' : 'no-cache'));
+  staticFiles(req, res, err => { res.removeHeader('Cache-Control'); next(err); });
+});
+app.use('/uploads', express.static(require('./src/uploads').PUBLIC_UPLOADS, { index: false, dotfiles: 'deny', cacheControl: false, setHeaders: res => res.setHeader('Cache-Control', YEAR) }));
 app.use(express.json({ limit: '200kb' }));
 app.use(express.urlencoded({ extended: false, limit: '200kb' }));
 app.use(A.loadUser);
